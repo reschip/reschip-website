@@ -9,6 +9,7 @@ import buapLogo from '../assets/images/imagen_base_slider.png';
 import cimatLogo from '../assets/images/q-CnogwU_400x400.jpg';
 import langchainLogo from '../assets/images/langchain-color.png';
 import langgraphLogo from '../assets/images/langgraph-color.png';
+import GithubGraph from '../components/GithubGraph.astro';
 ---
 
 <Layout
@@ -291,33 +292,14 @@ import langgraphLogo from '../assets/images/langgraph-color.png';
 
 
 
-    <!-- SIDE PROJECTS -->
-    <section class="section reveal">
-      <h2 class="section-kicker">Side Projects</h2>
-      <p class="section-sub">Explorations that begin as MVPs and move toward production-ready products.</p>
-
-      <div class="proj-list">
-        <a href="/sideprojects/snake-minimalist-game/" class="proj-item" data-hover>
-          <span class="proj-num">01</span>
-          <div class="proj-content">
-            <h3 class="proj-title">Snake Minimalist Game</h3>
-            <p class="proj-desc">Minimalist Flutter mobile game with a golden apple boost and a streamlined interface — on the way to Google Play Store.</p>
-          </div>
-          <span class="proj-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-
-      <a href="/sideprojects" class="cta-link">
-        Explore all side projects
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </a>
-    </section>
-
     <!-- GITHUB CONTRIBUTIONS -->
     <section class="section reveal">
       <h2 class="section-kicker">GitHub Contributions</h2>
       <p class="section-sub">A year of code, commits, and continuous learning.</p>
-
+      
+      <div style="margin-top: 2rem;">
+        <GithubGraph />
+      </div>
     </section>
 
     <!-- CERTIFICATIONS — terminal log -->
