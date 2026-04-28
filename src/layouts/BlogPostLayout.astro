@@ -13,6 +13,7 @@ export interface Props {
 const { title, description, pubDate, author, readingTime, folder } = Astro.props;
 
 const formattedDate = pubDate.toLocaleDateString('en-US', {
+  timeZone: 'UTC',
   year: 'numeric',
   month: 'long',
   day: 'numeric',
@@ -25,9 +26,38 @@ const folderLabels: Record<string, string> = {
   'ai-week': 'AI',
 };
 const folderLabel = folder ? (folderLabels[folder] ?? folder) : null;
+
+// JSON-LD for Article structured data
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": title,
+  "description": description ?? "",
+  "author": {
+    "@type": "Person",
+    "name": author,
+    "url": "https://www.andreschipol.com"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Andrés Cruz Chipol",
+    "url": "https://www.andreschipol.com"
+  },
+  "datePublished": pubDate.toISOString(),
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": `https://www.andreschipol.com/posts/${Astro.url.pathname.split('/').filter(Boolean).pop() ?? ''}`
+  }
+});
 ---
 
-<Layout title={title} description={description} showCanvas={false}>
+<Layout
+  title={title}
+  description={description}
+  showCanvas={false}
+  article={{ publishedTime: pubDate.toISOString(), author }}
+  jsonLd={jsonLd}
+>
   <div class="post-shell">
 
     <!-- Breadcrumb -->

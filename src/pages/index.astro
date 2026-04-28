@@ -28,8 +28,21 @@ const folderLabels: Record<string, string> = {
 ---
 
 <Layout
-  title="Home"
-  description="Portfolio and blog of Andrés Cruz Chipol, passionate about artificial intelligence, data science, and software development."
+  title="Andres Chipol — AI Engineer & MSc Computer Science"
+  description="Portfolio and blog of Andrés Cruz Chipol, AI Engineer and MSc student at Cinvestav. Specializing in Machine Learning, LLMs, MLOps, and intelligent systems."
+  jsonLd={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Andrés Cruz Chipol",
+    "url": "https://www.andreschipol.com",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://www.linkedin.com/in/andreschipol/",
+      "https://github.com/reschip",
+      "https://huggingface.co/reschip",
+      "https://x.com/reschip"
+    ]
+  })}
 >
 
   <!-- ══════════════════════════════════════════════════════════
@@ -331,7 +344,7 @@ const folderLabels: Record<string, string> = {
           const color  = folderColors[folder] ?? 'var(--sage)';
           const label  = folderLabels[folder] ?? folder;
           const date   = post.data.pubDate.toLocaleDateString('en-US', {
-            year: 'numeric', month: 'short', day: 'numeric',
+            timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
           });
           return (
             <li class="home-post-card" style={`--card-delay:${i * 80}ms`}>
