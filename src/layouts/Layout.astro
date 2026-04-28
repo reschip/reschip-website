@@ -41,6 +41,7 @@ const twitterHandle = "@reschip";
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={new URL(image, Astro.url)} />
   <link rel="icon" type="image/webp" href="/profile.webp" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.15/dist/katex.min.css" crossorigin="anonymous" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Outfit:wght@300;400;600;700;800;900&display=swap">
@@ -101,6 +102,8 @@ const twitterHandle = "@reschip";
     font-family: 'Inter', sans-serif;
     overflow-x: hidden;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
 
   img { max-width: 100%; height: auto; display: block; }
@@ -153,6 +156,7 @@ const twitterHandle = "@reschip";
   .page-wrapper {
     position: relative;
     z-index: 1;
+    flex: 1;
   }
 
   /* ─── Footer ─────────────────────────────────────── */

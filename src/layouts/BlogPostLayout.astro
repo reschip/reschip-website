@@ -1,0 +1,331 @@
+---
+import Layout from './Layout.astro';
+
+export interface Props {
+  title: string;
+  description?: string;
+  pubDate: Date;
+  author: string;
+  readingTime?: string;
+  folder?: string;
+}
+
+const { title, description, pubDate, author, readingTime, folder } = Astro.props;
+
+const formattedDate = pubDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const folderLabels: Record<string, string> = {
+  dev: 'Dev',
+  labs: 'Labs',
+  personal: 'Personal',
+  'ai-week': 'AI',
+};
+const folderLabel = folder ? (folderLabels[folder] ?? folder) : null;
+---
+
+<Layout title={title} description={description} showCanvas={false}>
+  <div class="post-shell">
+
+    <!-- Breadcrumb -->
+    <nav class="post-nav">
+      <a href="/" class="bc-link">andreschipol.com</a>
+      <span class="bc-sep">/</span>
+      <a href="/blog" class="bc-link">Blog</a>
+    </nav>
+
+    <!-- Header -->
+    <header class="post-header">
+      {folderLabel && <span class="post-tag">{folderLabel}</span>}
+      <h1 class="post-title">{title}</h1>
+      {description && <p class="post-desc">{description}</p>}
+      <div class="post-meta">
+        <span class="post-author">{author}</span>
+        <span class="post-sep">·</span>
+        <time class="post-date" datetime={pubDate.toISOString()}>{formattedDate}</time>
+        {readingTime && (
+          <>
+            <span class="post-sep">·</span>
+            <span class="post-reading">{readingTime} read</span>
+          </>
+        )}
+      </div>
+    </header>
+
+    <!-- Divider -->
+    <div class="post-rule" aria-hidden="true"></div>
+
+    <!-- Content -->
+    <article class="post-prose">
+      <slot />
+    </article>
+
+    <!-- Footer -->
+    <footer class="post-footer">
+      <a href="/blog" class="back-link">← Back to Blog</a>
+    </footer>
+
+  </div>
+</Layout>
+
+<style>
+  /* ─── Shell ─────────────────────────────────────── */
+  .post-shell {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 6rem;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ─── Breadcrumb ─────────────────────────────────── */
+  .post-nav {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: 2.5rem;
+  }
+  .bc-link {
+    font-size: .73rem;
+    font-weight: 500;
+    color: var(--sage);
+    text-decoration: none;
+    letter-spacing: .01em;
+    transition: opacity .2s;
+  }
+  .bc-link:hover { opacity: .65; }
+  .bc-sep {
+    font-size: .73rem;
+    color: var(--dust);
+  }
+
+  /* ─── Header ─────────────────────────────────────── */
+  .post-header { margin-bottom: 1.75rem; }
+
+  .post-tag {
+    display: inline-block;
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--sage);
+    background: color-mix(in srgb, var(--sage) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sage) 30%, transparent);
+    padding: .2rem .65rem;
+    border-radius: 99px;
+    margin-bottom: 1rem;
+  }
+
+  .post-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(1.9rem, 5vw, 2.9rem);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: .75rem;
+  }
+
+  .post-desc {
+    font-size: 1.05rem;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .78rem;
+    color: var(--dust);
+  }
+  .post-author { font-weight: 600; color: var(--ink-2); }
+  .post-sep { color: var(--rule); }
+
+  /* ─── Divider ─────────────────────────────────────── */
+  .post-rule {
+    height: 1px;
+    background: var(--rule);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ─── Prose ──────────────────────────────────────── */
+  .post-prose {
+    line-height: 1.85;
+    font-size: 1rem;
+    color: var(--ink-2);
+  }
+
+  /* Headings */
+  .post-prose :global(h1),
+  .post-prose :global(h2),
+  .post-prose :global(h3),
+  .post-prose :global(h4) {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    margin: 2.2rem 0 .75rem;
+    line-height: 1.2;
+  }
+  .post-prose :global(h2) { font-size: 1.5rem; }
+  .post-prose :global(h3) { font-size: 1.2rem; font-weight: 700; }
+  .post-prose :global(h4) { font-size: 1rem; font-weight: 700; }
+
+  /* Paragraph */
+  .post-prose :global(p) { margin-bottom: 1.35rem; }
+
+  /* Links */
+  .post-prose :global(a) {
+    color: var(--sage);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--sage) 35%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color .2s;
+  }
+  .post-prose :global(a:hover) {
+    text-decoration-color: var(--sage);
+  }
+
+  /* Strong / Em */
+  .post-prose :global(strong) { color: var(--ink); font-weight: 600; }
+  .post-prose :global(em) { color: var(--ink-2); font-style: italic; }
+
+  /* Lists */
+  .post-prose :global(ul),
+  .post-prose :global(ol) {
+    padding-left: 1.5rem;
+    margin-bottom: 1.35rem;
+  }
+  .post-prose :global(li) { margin-bottom: .4rem; }
+  .post-prose :global(ul) { list-style: none; }
+  .post-prose :global(ul > li)::before {
+    content: '–';
+    color: var(--sage);
+    font-weight: 700;
+    display: inline-block;
+    width: 1.25rem;
+    margin-left: -1.25rem;
+  }
+
+  /* Blockquote */
+  .post-prose :global(blockquote) {
+    border-left: 3px solid var(--sage);
+    margin: 1.75rem 0;
+    padding: .75rem 1.25rem;
+    background: color-mix(in srgb, var(--sage) 6%, transparent);
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+    color: var(--ink-2);
+  }
+  .post-prose :global(blockquote p) { margin: 0; }
+
+  /* Inline code */
+  .post-prose :global(:not(pre) > code) {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: .85em;
+    background: #282828;
+    color: #b8bb26;
+    padding: .15em .45em;
+    border-radius: 5px;
+    border: 1px solid #3c3836;
+  }
+
+  /* Code blocks (Shiki) */
+  .post-prose :global(pre) {
+    border-radius: 12px;
+    margin: 1.75rem 0;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    font-size: .875rem;
+    line-height: 1.7;
+    border: 1px solid #3c3836;
+    box-shadow: 0 4px 24px rgba(0,0,0,.12);
+    position: relative;
+  }
+  .post-prose :global(pre code) {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    border-radius: 0;
+  }
+
+  /* Images */
+  .post-prose :global(img) {
+    border-radius: 10px;
+    margin: 1.75rem 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    border: 1px solid var(--rule);
+  }
+
+  /* Horizontal rule */
+  .post-prose :global(hr) {
+    border: none;
+    height: 1px;
+    background: var(--rule);
+    margin: 2.5rem 0;
+  }
+
+  /* Tables */
+  .post-prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+    margin: 1.75rem 0;
+  }
+  .post-prose :global(th) {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    text-align: left;
+    padding: .6rem .85rem;
+    border-bottom: 2px solid var(--rule);
+    color: var(--ink);
+    font-size: .8rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .post-prose :global(td) {
+    padding: .6rem .85rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+  .post-prose :global(tr:last-child td) { border-bottom: none; }
+
+  /* KaTeX math — block display */
+  .post-prose :global(.katex-display) {
+    overflow-x: auto;
+    margin: 1.75rem 0;
+    padding: 1.25rem;
+    background: color-mix(in srgb, var(--cream-2) 80%, transparent);
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+  }
+
+  /* ─── Post footer ────────────────────────────────── */
+  .post-footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .back-link {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--sage);
+    text-decoration: none;
+    transition: opacity .2s;
+    letter-spacing: .01em;
+  }
+  .back-link:hover { opacity: .65; }
+
+  /* ─── Responsive ─────────────────────────────────── */
+  @media (max-width: 600px) {
+    .post-shell { padding: 2rem 1.25rem 5rem; }
+    .post-title { font-size: 1.75rem; }
+    .post-prose :global(pre) { border-radius: 8px; padding: 1rem; }
+  }
+</style>

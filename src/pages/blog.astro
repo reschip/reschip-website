@@ -1,0 +1,267 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+
+allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const folderColors: Record<string, { text: string; border: string; bg: string }> = {
+  dev:       { text: 'var(--sky)',   border: 'color-mix(in srgb, var(--sky) 30%, transparent)',   bg: 'color-mix(in srgb, var(--sky) 10%, transparent)' },
+  labs:      { text: 'var(--mauve)', border: 'color-mix(in srgb, var(--mauve) 30%, transparent)', bg: 'color-mix(in srgb, var(--mauve) 10%, transparent)' },
+  personal:  { text: 'var(--peach)', border: 'color-mix(in srgb, var(--peach) 30%, transparent)', bg: 'color-mix(in srgb, var(--peach) 10%, transparent)' },
+  'ai-week': { text: 'var(--sage)',  border: 'color-mix(in srgb, var(--sage) 30%, transparent)',  bg: 'color-mix(in srgb, var(--sage) 10%, transparent)' },
+};
+
+const folderLabels: Record<string, string> = {
+  dev: 'Dev', labs: 'Labs', personal: 'Personal', 'ai-week': 'AI',
+};
+---
+
+<Layout
+  title="Blog"
+  description="Artículos sobre IA, desarrollo de software, y mis notas de investigación."
+  showCanvas={false}
+>
+  <div class="blog-shell">
+
+    <nav class="breadcrumb">
+      <a href="/" class="bc-link">← andreschipol.com</a>
+      <span class="lab-meta">{allPosts.length} {allPosts.length === 1 ? 'post' : 'posts'}</span>
+    </nav>
+
+    <header class="blog-header">
+      <h1>Blog</h1>
+      <p class="blog-subtitle">Notes on code, research, and things I learned along the way.</p>
+    </header>
+
+    {allPosts.length === 0 ? (
+      <div class="empty-state">
+        <span class="empty-num">00</span>
+        <span class="empty-text">First post coming soon...</span>
+      </div>
+    ) : (
+      <ul class="post-list" role="list">
+        {allPosts.map((post, i) => {
+          const slug   = post.data.slug ?? post.id;
+          const folder = post.data.folder ?? 'dev';
+          const colors = folderColors[folder] ?? folderColors.dev;
+          const label  = folderLabels[folder] ?? folder;
+          const date   = post.data.pubDate.toLocaleDateString('en-US', {
+            year: 'numeric', month: 'short', day: 'numeric',
+          });
+          return (
+            <li class="post-card" style={`--delay: ${i * 60}ms`}>
+              <a href={`/posts/${slug}`} class="post-link">
+                <!-- left: tag + title -->
+                <div class="post-left">
+                  <span
+                    class="post-tag"
+                    style={`color:${colors.text}; border-color:${colors.border}; background:${colors.bg}`}
+                  >{label}</span>
+                  <span class="post-title">{post.data.title}</span>
+                </div>
+                <!-- right: date · reading · num · arrow -->
+                <div class="post-right">
+                  <time class="post-date">{date}</time>
+                  {post.data.readingTime && (
+                    <>
+                      <span class="post-sep">·</span>
+                      <span class="post-rt">{post.data.readingTime}</span>
+                    </>
+                  )}
+                  <span class="post-num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="post-arrow" aria-hidden="true">→</span>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+
+  </div>
+</Layout>
+
+<style>
+  .blog-shell {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 6rem;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .bc-link {
+    font-size: .75rem;
+    color: var(--sage);
+    text-decoration: none;
+    transition: opacity .2s;
+  }
+  .bc-link:hover { opacity: .7; }
+  .lab-meta {
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--dust);
+    border: 1px solid var(--rule);
+    padding: .2rem .6rem;
+    border-radius: 99px;
+  }
+
+  /* Header */
+  .blog-header { margin-bottom: 2rem; }
+  .blog-header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.04em;
+    margin-bottom: .35rem;
+  }
+  .blog-subtitle {
+    font-size: .9rem;
+    color: var(--dust);
+    line-height: 1.5;
+  }
+
+  /* List */
+  .post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+  }
+
+  /* Card animation */
+  .post-card {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeUp .4s ease forwards;
+    animation-delay: var(--delay, 0ms);
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: none; } }
+
+  /* Row link */
+  .post-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: .65rem 1rem;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+    will-change: transform;
+  }
+  .post-link:hover {
+    border-color: var(--sage-lt);
+    box-shadow: 0 4px 16px rgba(0,0,0,.05);
+    transform: translateY(-1px);
+  }
+
+  /* Left side */
+  .post-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  .post-tag {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: .55rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    padding: .12rem .5rem;
+    border-radius: 99px;
+    border: 1px solid;
+  }
+
+  .post-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Right side */
+  .post-right {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    flex-shrink: 0;
+  }
+
+  .post-date,
+  .post-rt {
+    font-size: .7rem;
+    color: var(--dust);
+    white-space: nowrap;
+  }
+  .post-sep { font-size: .7rem; color: var(--rule); }
+
+  .post-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: .7rem;
+    font-weight: 800;
+    color: var(--rule);
+    letter-spacing: -0.02em;
+    margin-left: .2rem;
+  }
+
+  .post-arrow {
+    font-size: .8rem;
+    color: var(--rule);
+    transition: color .2s, transform .2s;
+  }
+  .post-link:hover .post-arrow {
+    color: var(--sage);
+    transform: translateX(3px);
+  }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .9rem 1.25rem;
+    border: 1px dashed var(--rule);
+    border-radius: 10px;
+    opacity: .35;
+  }
+  .empty-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--dust);
+  }
+  .empty-text {
+    font-size: .72rem;
+    color: var(--dust);
+    font-style: italic;
+  }
+
+  @media (max-width: 600px) {
+    .blog-shell { padding: 2rem 1.25rem 4rem; }
+    .post-date, .post-rt, .post-num { display: none; }
+  }
+</style>

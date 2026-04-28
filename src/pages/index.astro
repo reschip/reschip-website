@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import profileImage from '../assets/images/profile.webp';
 import hfLogo from '../assets/images/hf-logo.svg';
 import layer7Logo from '../assets/images/layer7_mx_logo.jpeg';
@@ -10,6 +11,20 @@ import cimatLogo from '../assets/images/q-CnogwU_400x400.jpg';
 import langchainLogo from '../assets/images/langchain-color.png';
 import langgraphLogo from '../assets/images/langgraph-color.png';
 import GithubGraph from '../components/GithubGraph.astro';
+
+const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const folderColors: Record<string, string> = {
+  dev:       'var(--sky)',
+  labs:      'var(--mauve)',
+  personal:  'var(--peach)',
+  'ai-week': 'var(--sage)',
+};
+const folderLabels: Record<string, string> = {
+  dev: 'Dev', labs: 'Labs', personal: 'Personal', 'ai-week': 'AI',
+};
 ---
 
 <Layout
@@ -37,6 +52,17 @@ import GithubGraph from '../components/GithubGraph.astro';
         to LLMs, agents, and MLOps pipelines. Currently pursuing a Master's in Computer
         Science at Cinvestav, exploring advanced AI research.
       </p>
+
+      <!-- Option A: Blog quick-access link -->
+      <a href="/blog" class="hero__blog-link" id="hero-blog-link">
+        <span class="hero__blog-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          Blog
+        </span>
+        <span class="hero__blog-arrow">→</span>
+      </a>
 
       <div class="hero__socials">
         <a href="https://www.linkedin.com/in/andreschipol/" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
@@ -290,7 +316,47 @@ import GithubGraph from '../components/GithubGraph.astro';
       </div>
     </section>
 
+    <!-- Option B: Latest Posts -->
+    <section class="section section--blog reveal" id="latest-posts">
+      <h2 class="section-kicker">Writing</h2>
+      <div class="blog-section-head">
+        <p class="section-sub">Notes on code, research, and things I learned along the way.</p>
+        <a href="/blog" class="blog-view-all" id="blog-view-all">View all →</a>
+      </div>
 
+      <ul class="home-post-list" role="list">
+        {latestPosts.map((post, i) => {
+          const slug = post.data.slug ?? post.id;
+          const folder = post.data.folder ?? 'dev';
+          const color  = folderColors[folder] ?? 'var(--sage)';
+          const label  = folderLabels[folder] ?? folder;
+          const date   = post.data.pubDate.toLocaleDateString('en-US', {
+            year: 'numeric', month: 'short', day: 'numeric',
+          });
+          return (
+            <li class="home-post-card" style={`--card-delay:${i * 80}ms`}>
+              <a href={`/posts/${slug}`} class="home-post-link" id={`home-post-${i}`}>
+                <div class="home-post-left">
+                  <span
+                    class="home-post-tag"
+                    style={`color:${color};border-color:color-mix(in srgb,${color} 30%,transparent);background:color-mix(in srgb,${color} 10%,transparent)`}
+                  >{label}</span>
+                  <h3 class="home-post-title">{post.data.title}</h3>
+                  <p class="home-post-desc">{post.data.description}</p>
+                </div>
+                <div class="home-post-right">
+                  <time class="home-post-date">{date}</time>
+                  {post.data.readingTime && (
+                    <span class="home-post-rt">{post.data.readingTime}</span>
+                  )}
+                  <span class="home-post-arrow" aria-hidden="true">→</span>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
 
     <!-- GITHUB CONTRIBUTIONS -->
     <section class="section reveal">
@@ -370,7 +436,6 @@ import GithubGraph from '../components/GithubGraph.astro';
 
       </div>
     </section>
-
 
   </div><!-- /content-area -->
 
@@ -514,8 +579,59 @@ import GithubGraph from '../components/GithubGraph.astro';
     margin-right: .6rem;
   }
 
+
   /* Right spacer (canvas is fixed) */
   .hero__canvas-spacer { /* purely a layout column placeholder */ }
+
+  /* ── Option A: Hero blog link ──────────────────── */
+  .hero__blog-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    text-decoration: none;
+    margin-bottom: -.25rem; /* tighten gap before socials */
+  }
+
+  .hero__blog-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--sage);
+    background: color-mix(in srgb, var(--sage) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sage) 30%, transparent);
+    padding: .3rem .75rem;
+    border-radius: 99px;
+    transition: background .2s, border-color .2s, transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .hero__blog-pill svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    flex-shrink: 0;
+  }
+
+  .hero__blog-arrow {
+    font-size: .8rem;
+    color: var(--dust);
+    transition: transform .2s, color .2s;
+  }
+
+  .hero__blog-link:hover .hero__blog-pill {
+    background: color-mix(in srgb, var(--sage) 18%, transparent);
+    border-color: var(--sage);
+    transform: translateY(-2px);
+  }
+
+  .hero__blog-link:hover .hero__blog-arrow {
+    transform: translateX(4px);
+    color: var(--sage);
+  }
+
+
 
   /* ═══════════════════════════════════════════════════
      CONTENT AREA
@@ -940,6 +1056,125 @@ import GithubGraph from '../components/GithubGraph.astro';
   .cta-link:hover { gap: .65rem; }
   .cta-link:hover svg { transform: translateX(3px); }
 
+
+  /* ═══════════════════════════════════════════════════
+     OPTION B — LATEST POSTS (HOME)
+  ═══════════════════════════════════════════════════ */
+  .blog-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .blog-view-all {
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--sage);
+    text-decoration: none;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    transition: opacity .2s, transform .2s;
+    display: inline-block;
+  }
+  .blog-view-all:hover { opacity: .7; transform: translateX(3px); }
+
+  .home-post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .home-post-card {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: hpFadeUp .4s ease forwards;
+    animation-delay: var(--card-delay, 0ms);
+  }
+  @keyframes hpFadeUp { to { opacity: 1; transform: none; } }
+
+  .home-post-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: .65rem 1rem;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+    will-change: transform;
+  }
+  .home-post-link:hover {
+    border-color: var(--sage-lt);
+    box-shadow: 0 4px 16px rgba(0,0,0,.05);
+    transform: translateY(-1px);
+  }
+
+  .home-post-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  .home-post-tag {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: .55rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    padding: .12rem .5rem;
+    border-radius: 99px;
+    border: 1px solid;
+  }
+
+  .home-post-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-post-desc { display: none; }
+
+  .home-post-right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: .65rem;
+    flex-shrink: 0;
+  }
+
+  .home-post-date,
+  .home-post-rt {
+    font-size: .7rem;
+    color: var(--dust);
+    white-space: nowrap;
+  }
+
+  .home-post-arrow {
+    font-size: .8rem;
+    color: var(--rule);
+    transition: color .2s, transform .2s;
+    margin-top: 0;
+  }
+  .home-post-link:hover .home-post-arrow {
+    color: var(--sage);
+    transform: translateX(3px);
+  }
+
   /* ═══════════════════════════════════════════════════
      TERMINAL CERTS
   ═══════════════════════════════════════════════════ */
@@ -950,6 +1185,7 @@ import GithubGraph from '../components/GithubGraph.astro';
     padding-bottom: 4rem;
     max-width: 860px;      /* slightly wider for terminal feel */
   }
+
 
   /* Title bar */
   .term-bar {
