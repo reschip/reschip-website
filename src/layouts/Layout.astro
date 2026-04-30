@@ -1,5 +1,8 @@
 ---
 import "../styles/global.css";
+import GoogleTagManager from '../components/GoogleTagManager.astro';
+
+const GTM_ID = 'GTM-WVCN46QT';
 
 export interface Props {
   title: string;
@@ -33,6 +36,9 @@ const ogType = article ? 'article' : 'website';
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Google Tag Manager (load first for maximum session coverage) -->
+  <GoogleTagManager />
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{`${title} | ${siteName}`}</title>
@@ -75,6 +81,16 @@ const ogType = article ? 'article' : 'website';
   {jsonLd && <Fragment set:html={`<script type="application/ld+json">${jsonLd}</script>`} />}
 </head>
 <body>
+  <!-- Google Tag Manager (noscript fallback) -->
+  <noscript>
+    <iframe
+      src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+      height="0"
+      width="0"
+      style="display:none;visibility:hidden"
+    ></iframe>
+  </noscript>
+
   <div id="cursor-dot"></div>
   <div id="cursor-ring"></div>
 
