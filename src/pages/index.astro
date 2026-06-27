@@ -381,7 +381,7 @@ const folderLabels: Record<string, string> = {
       </div>
     </section>
 
-    <!-- CERTIFICATIONS — terminal log -->
+    <!-- CERTIFICATIONS & MEMBERSHIPS — terminal log -->
 
     <section class="section section--terminal reveal">
 
@@ -390,7 +390,7 @@ const folderLabels: Record<string, string> = {
         <span class="term-dot" style="background:#C4686E"></span>
         <span class="term-dot" style="background:#D4A574"></span>
         <span class="term-dot" style="background:#5F9E84"></span>
-        <span class="term-filename">certificates.log</span>
+        <span class="term-filename">credentials.log</span>
       </div>
 
       <!-- Terminal body -->
@@ -398,10 +398,30 @@ const folderLabels: Record<string, string> = {
 
         <!-- Prompt line -->
         <div class="term-prompt">
-          <span class="term-user">andreschipol</span><span class="term-at">@</span><span class="term-host">portfolio</span><span class="term-symbol"> % </span><span class="term-cmd">cat certificates.log</span>
+          <span class="term-user">andreschipol</span><span class="term-at">@</span><span class="term-host">portfolio</span><span class="term-symbol"> % </span><span class="term-cmd">cat credentials.log</span>
         </div>
 
         <!-- Log lines -->
+        <div class="log-line" data-hover>
+          <span class="log-ts">2026-06</span>
+          <span class="log-lvl" style="background: var(--sky);">MEMB</span>
+          <span class="log-msg">IEEE Student Membership <span class="log-details">(Spectrum, Potentials)</span></span>
+          <span class="log-src">IEEE</span>
+          <code class="log-id">
+            <a href="https://www.ieee.org/membership/join" target="_blank" rel="noopener noreferrer" class="term-link">ieee.org</a>
+          </code>
+        </div>
+
+        <div class="log-line" data-hover>
+          <span class="log-ts">2026-06</span>
+          <span class="log-lvl" style="background: var(--sky);">MEMB</span>
+          <span class="log-msg">IEEE Computer Society Membership <span class="log-details">(Computer Mag, CSDL)</span></span>
+          <span class="log-src">IEEE CS</span>
+          <code class="log-id">
+            <a href="http://www.computer.org" target="_blank" rel="noopener noreferrer" class="term-link">computer.org</a>
+          </code>
+        </div>
+
         <div class="log-line" data-hover>
           <span class="log-ts">2025-03</span>
           <span class="log-lvl">CERT</span>
@@ -1309,6 +1329,23 @@ const folderLabels: Record<string, string> = {
     letter-spacing: .06em;
     flex-shrink: 0;
     opacity: .7;
+  }
+
+  .log-details {
+    color: var(--dust);
+    font-weight: 400;
+    font-size: .72rem;
+    margin-left: .2rem;
+  }
+
+  .term-link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color .15s;
+  }
+
+  .term-link:hover {
+    color: var(--sage);
   }
 
   /* Cursor line */
