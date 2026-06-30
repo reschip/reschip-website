@@ -1,0 +1,1954 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+---
+
+<Layout
+  title="Decision Tree Classifier Demo"
+  description="Live inference console for evaluating Wine Quality, Breast Cancer, and Adult Income models on a local FastAPI backend."
+  showCanvas={false}
+>
+  <div class="demo-container">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumb">
+      <div class="bc-left">
+        <a href="/" class="bc-link">andreschipol.com</a>
+        <span class="bc-sep">/</span>
+        <a href="/portfolio" class="bc-link">portfolio</a>
+        <span class="bc-sep">/</span>
+        <span class="bc-current">decision-tree-classifier</span>
+      </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="demo-header">
+      <h1>Decision Tree Classifier Sandbox</h1>
+      <p class="demo-subtitle">
+        An interactive machine learning demonstration showcasing decision tree classifiers trained on real-world datasets. This web sandbox connects directly to a Python FastAPI backend to execute real-time model inferences, trace logical decision paths, and visualize class probability distributions.
+      </p>
+    </header>
+
+    <!-- Workspace Layout: Focused 2-Column Console -->
+    <div class="workspace-layout">
+
+      <!-- Left Column: Parameters Input Card -->
+      <div class="shadcn-card col-span-7">
+        <div class="card-header flex justify-between items-center border-b">
+          <div>
+            <h3>Model Input Parameters</h3>
+            <p class="text-xs">Adjust attributes using sliders and select buttons.</p>
+          </div>
+
+          <!-- Select Model Button Group (Pills) -->
+          <div class="model-selector-pills">
+            <button type="button" class="model-pill active" data-model="wine">Wine Quality</button>
+            <button type="button" class="model-pill" data-model="breast">Breast Cancer</button>
+            <button type="button" class="model-pill" data-model="adult">Adult Census</button>
+          </div>
+        </div>
+
+        <div class="card-content p-6">
+
+          <!-- 1. WINE QUALITY MODEL FORM -->
+          <form id="api-form-wine" class="api-inference-form">
+            <!-- Kind Selector Group -->
+            <div class="form-group mb-6">
+              <label class="block font-semibold text-xs mb-2">Wine Type (Kind)</label>
+              <div class="pill-group" id="wine-kind-group">
+                <button type="button" class="pill-btn active" data-value="white">White Wine</button>
+                <button type="button" class="pill-btn" data-value="red">Red Wine</button>
+              </div>
+              <input type="hidden" id="wine-kind" value="white" />
+            </div>
+
+
+
+            <!-- Sliders Grid (Primary Features) -->
+            <div class="sliders-grid">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Alcohol Percentage</span>
+                  <span id="label-wine-alcohol" class="badge-val">8.8%</span>
+                </div>
+                <input type="range" id="wine-alcohol" min="8.0" max="15.0" step="0.1" value="8.8" class="premium-slider" />
+                <div class="slider-bounds"><span>8.0%</span><span>15.0%</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>pH Level</span>
+                  <span id="label-wine-pH" class="badge-val">3.00</span>
+                </div>
+                <input type="range" id="wine-pH" min="2.72" max="4.01" step="0.01" value="3.00" class="premium-slider" />
+                <div class="slider-bounds"><span>2.72</span><span>4.01</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Density</span>
+                  <span id="label-wine-density" class="badge-val">1.0010</span>
+                </div>
+                <input type="range" id="wine-density" min="0.987" max="1.040" step="0.0005" value="1.0010" class="premium-slider" />
+                <div class="slider-bounds"><span>0.987</span><span>1.040</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Residual Sugar</span>
+                  <span id="label-wine-sugar" class="badge-val">20.7 g/L</span>
+                </div>
+                <input type="range" id="wine-residual-sugar" min="0.6" max="66.0" step="0.1" value="20.7" class="premium-slider" />
+                <div class="slider-bounds"><span>0.6</span><span>66.0</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Volatile Acidity</span>
+                  <span id="label-wine-vol-acid" class="badge-val">0.27</span>
+                </div>
+                <input type="range" id="wine-volatile-acidity" min="0.08" max="1.60" step="0.01" value="0.27" class="premium-slider" />
+                <div class="slider-bounds"><span>0.08</span><span>1.60</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Total Sulfur Dioxide</span>
+                  <span id="label-wine-total-sulfur" class="badge-val">170 ppm</span>
+                </div>
+                <input type="range" id="wine-total-sulfur" min="6.0" max="440.0" step="1.0" value="170.0" class="premium-slider" />
+                <div class="slider-bounds"><span>6.0</span><span>440.0</span></div>
+              </div>
+            </div>
+
+            <!-- Collapsible Accordion for Advanced Parameters -->
+            <div class="accordion-section mt-6">
+              <button type="button" class="accordion-toggle" id="wine-accordion-btn">
+                <span>Advanced Chemical Properties</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 arrow-icon"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="accordion-content hidden" id="wine-accordion-content">
+                <div class="sliders-grid pt-4">
+                  <div class="slider-group">
+                    <div class="slider-header"><span>Fixed Acidity</span><span id="label-wine-fixed" class="badge-val">7.0</span></div>
+                    <input type="range" id="wine-fixed-acidity" min="3.0" max="16.0" step="0.1" value="7.0" class="premium-slider" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><span>Citric Acid</span><span id="label-wine-citric" class="badge-val">0.36</span></div>
+                    <input type="range" id="wine-citric-acid" min="0.0" max="1.70" step="0.01" value="0.36" class="premium-slider" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><span>Chlorides</span><span id="label-wine-chlorides" class="badge-val">0.045</span></div>
+                    <input type="range" id="wine-chlorides" min="0.009" max="0.611" step="0.001" value="0.045" class="premium-slider" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><span>Free Sulfur Dioxide</span><span id="label-wine-free-sulfur" class="badge-val">45.0</span></div>
+                    <input type="range" id="wine-free-sulfur" min="1.0" max="289.0" step="1.0" value="45.0" class="premium-slider" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><span>Sulphates</span><span id="label-wine-sulphates" class="badge-val">0.45</span></div>
+                    <input type="range" id="wine-sulphates" min="0.22" max="2.00" step="0.01" value="0.45" class="premium-slider" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="shadcn-btn-primary mt-6 w-full py-3">Evaluate Wine Quality Classifier</button>
+          </form>
+
+          <!-- 2. BREAST CANCER MODEL FORM -->
+          <form id="api-form-breast" class="api-inference-form hidden">
+            <div class="alert-info-box mb-6">
+              <span class="alert-icon">
+                <svg class="w-4 h-4 mr-1 text-[#5F9E84]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="16" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+              </span>
+              <div class="alert-body text-xs">
+                <strong>Cytological Profiler:</strong> Select a diagnostic preset profile to populate all 30 cellular metrics, then fine-tune critical dimensions below.
+              </div>
+            </div>
+
+            <!-- Diagnostics Presets Buttons -->
+            <div class="presets-grid mb-6">
+              <button type="button" id="btn-load-benign" class="preset-card-btn">
+                <span class="preset-title text-sage">Typical Benign Profile</span>
+                <span class="preset-desc">Loads parameters characteristic of non-cancerous nuclei samples.</span>
+              </button>
+              <button type="button" id="btn-load-malignant" class="preset-card-btn">
+                <span class="preset-title text-rose">Typical Malignant Profile</span>
+                <span class="preset-desc">Loads measurements characteristic of cancerous tumor nuclei.</span>
+              </button>
+            </div>
+
+            <!-- Accordion Toggles for 3 Groups of 10 Sliders -->
+            <div class="accordion-group">
+              <!-- Group 1: Means -->
+              <div class="accordion-item">
+                <button type="button" class="accordion-toggle active" data-group="breast-means">
+                  <span>1. Mean Nuclei Dimensions (Primary Indicators)</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 arrow-icon active"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="accordion-content" id="breast-means-content">
+                  <div class="sliders-grid">
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Radius Mean</span><span id="label-breast-radius-mean" class="badge-val">13.54</span></div>
+                      <input type="range" id="breast-radius-mean" min="6.98" max="28.11" step="0.01" value="13.54" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Texture Mean</span><span id="label-breast-texture-mean" class="badge-val">14.36</span></div>
+                      <input type="range" id="breast-texture-mean" min="9.71" max="39.28" step="0.01" value="14.36" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Perimeter Mean</span><span id="label-breast-perimeter-mean" class="badge-val">87.46</span></div>
+                      <input type="range" id="breast-perimeter-mean" min="43.79" max="188.5" step="0.1" value="87.46" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Area Mean</span><span id="label-breast-area-mean" class="badge-val">566.3</span></div>
+                      <input type="range" id="breast-area-mean" min="143.5" max="2501.0" step="1.0" value="566.3" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Concavity Mean</span><span id="label-breast-concavity-mean" class="badge-val">0.0666</span></div>
+                      <input type="range" id="breast-concavity-mean" min="0.0" max="0.4268" step="0.0005" value="0.0666" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Concave Points Mean</span><span id="label-breast-concave-points-mean" class="badge-val">0.0478</span></div>
+                      <input type="range" id="breast-concave-points-mean" min="0.0" max="0.2012" step="0.0005" value="0.0478" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Compactness Mean</span><span id="label-breast-compactness-mean" class="badge-val">0.0813</span></div>
+                      <input type="range" id="breast-compactness-mean" min="0.0194" max="0.3454" step="0.0005" value="0.0813" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Smoothness Mean</span><span id="label-breast-smoothness-mean" class="badge-val">0.0978</span></div>
+                      <input type="range" id="breast-smoothness-mean" min="0.0526" max="0.1634" step="0.0005" value="0.0978" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Symmetry Mean</span><span id="label-breast-symmetry-mean" class="badge-val">0.1885</span></div>
+                      <input type="range" id="breast-symmetry-mean" min="0.106" max="0.304" step="0.001" value="0.1885" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Fractal Dimension Mean</span><span id="label-breast-fractal-dim-mean" class="badge-val">0.0577</span></div>
+                      <input type="range" id="breast-fractal-dim-mean" min="0.05" max="0.097" step="0.0005" value="0.0577" class="premium-slider" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 2: SEs -->
+              <div class="accordion-item">
+                <button type="button" class="accordion-toggle" data-group="breast-se">
+                  <span>2. Standard Error Metrics (Variance)</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 arrow-icon"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="accordion-content hidden" id="breast-se-content">
+                  <div class="sliders-grid">
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Radius SE</span><span id="label-breast-radius-se" class="badge-val">0.2699</span></div>
+                      <input type="range" id="breast-radius-se" min="0.11" max="2.87" step="0.001" value="0.2699" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Texture SE</span><span id="label-breast-texture-se" class="badge-val">0.7886</span></div>
+                      <input type="range" id="breast-texture-se" min="0.36" max="4.88" step="0.001" value="0.7886" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Perimeter SE</span><span id="label-breast-perimeter-se" class="badge-val">2.0580</span></div>
+                      <input type="range" id="breast-perimeter-se" min="0.76" max="21.98" step="0.001" value="2.0580" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Area SE</span><span id="label-breast-area-se" class="badge-val">23.56</span></div>
+                      <input type="range" id="breast-area-se" min="6.8" max="542.2" step="0.1" value="23.56" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Concavity SE</span><span id="label-breast-concavity-se" class="badge-val">0.0239</span></div>
+                      <input type="range" id="breast-concavity-se" min="0.0" max="0.396" step="0.0005" value="0.0239" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Concave Points SE</span><span id="label-breast-concave-points-se" class="badge-val">0.0132</span></div>
+                      <input type="range" id="breast-concave-points-se" min="0.0" max="0.053" step="0.0005" value="0.0132" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Compactness SE</span><span id="label-breast-compactness-se" class="badge-val">0.0146</span></div>
+                      <input type="range" id="breast-compactness-se" min="0.002" max="0.135" step="0.0005" value="0.0146" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Smoothness SE</span><span id="label-breast-smoothness-se" class="badge-val">0.0085</span></div>
+                      <input type="range" id="breast-smoothness-se" min="0.002" max="0.031" step="0.0001" value="0.0085" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Symmetry SE</span><span id="label-breast-symmetry-se" class="badge-val">0.0198</span></div>
+                      <input type="range" id="breast-symmetry-se" min="0.008" max="0.079" step="0.0005" value="0.0198" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Fractal Dimension SE</span><span id="label-breast-fractal-dim-se" class="badge-val">0.0023</span></div>
+                      <input type="range" id="breast-fractal-dim-se" min="0.001" max="0.030" step="0.0005" value="0.0023" class="premium-slider" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 3: Worst -->
+              <div class="accordion-item">
+                <button type="button" class="accordion-toggle" data-group="breast-worst">
+                  <span>3. Worst Case Dimension (Extreme Values)</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 arrow-icon"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="accordion-content hidden" id="breast-worst-content">
+                  <div class="sliders-grid">
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Radius Worst</span><span id="label-breast-radius-worst" class="badge-val">15.11</span></div>
+                      <input type="range" id="breast-radius-worst" min="7.93" max="36.04" step="0.01" value="15.11" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Texture Worst</span><span id="label-breast-texture-worst" class="badge-val">19.26</span></div>
+                      <input type="range" id="breast-texture-worst" min="12.02" max="49.54" step="0.01" value="19.26" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Perimeter Worst</span><span id="label-breast-perimeter-worst" class="badge-val">99.70</span></div>
+                      <input type="range" id="breast-perimeter-worst" min="50.41" max="251.2" step="0.1" value="99.70" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Area Worst</span><span id="label-breast-area-worst" class="badge-val">711.2</span></div>
+                      <input type="range" id="breast-area-worst" min="185.2" max="4254.0" step="1.0" value="711.2" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Concavity Worst</span><span id="label-breast-concavity-worst" class="badge-val">0.2390</span></div>
+                      <input type="range" id="breast-concavity-worst" min="0.0" max="1.252" step="0.001" value="0.2390" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Concave Points Worst</span><span id="label-breast-concave-points-worst" class="badge-val">0.1288</span></div>
+                      <input type="range" id="breast-concave-points-worst" min="0.0" max="0.291" step="0.001" value="0.1288" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Compactness Worst</span><span id="label-breast-compactness-worst" class="badge-val">0.1773</span></div>
+                      <input type="range" id="breast-compactness-worst" min="0.027" max="1.058" step="0.001" value="0.1773" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Smoothness Worst</span><span id="label-breast-smoothness-worst" class="badge-val">0.1440</span></div>
+                      <input type="range" id="breast-smoothness-worst" min="0.071" max="0.223" step="0.001" value="0.1440" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Symmetry Worst</span><span id="label-breast-symmetry-worst" class="badge-val">0.2977</span></div>
+                      <input type="range" id="breast-symmetry-worst" min="0.157" max="0.664" step="0.001" value="0.2977" class="premium-slider" />
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-header"><span>Fractal Dimension Worst</span><span id="label-breast-fractal-dim-worst" class="badge-val">0.0726</span></div>
+                      <input type="range" id="breast-fractal-dim-worst" min="0.055" max="0.208" step="0.0005" value="0.0726" class="premium-slider" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="shadcn-btn-primary mt-6 w-full py-3">Evaluate Cancer Diagnostic Classifier</button>
+          </form>
+
+          <!-- 3. ADULT CENSUS INCOME MODEL FORM -->
+          <form id="api-form-adult" class="api-inference-form hidden">
+
+
+            <!-- Sliders for Numerical Fields -->
+            <div class="sliders-grid mb-6">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Age</span>
+                  <span id="label-adult-age" class="badge-val">39 yrs</span>
+                </div>
+                <input type="range" id="adult-age" min="17" max="90" value="39" class="premium-slider" />
+                <div class="slider-bounds"><span>17</span><span>90</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Education Years</span>
+                  <span id="label-adult-edu-num" class="badge-val">13 (Bachelors)</span>
+                </div>
+                <input type="range" id="adult-edu-num" min="1" max="16" value="13" class="premium-slider" />
+                <div class="slider-bounds"><span>1 (Dropout)</span><span>16 (PhD)</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Work Hours / Week</span>
+                  <span id="label-adult-hours" class="badge-val">40 hrs</span>
+                </div>
+                <input type="range" id="adult-hours" min="1" max="99" value="40" class="premium-slider" />
+                <div class="slider-bounds"><span>1</span><span>99</span></div>
+              </div>
+            </div>
+
+            <!-- Grid of custom pill/card selectors for categorical inputs -->
+            <div class="categorical-grid">
+              <!-- Workclass Pill Selector -->
+              <div class="selector-container">
+                <label class="selector-label">Workclass</label>
+                <div class="pill-group" id="adult-workclass-group">
+                  <button type="button" class="pill-btn active" data-value="Private">Private</button>
+                  <button type="button" class="pill-btn" data-value="Self-emp-not-inc">Self-Emp (No Inc)</button>
+                  <button type="button" class="pill-btn" data-value="Self-emp-inc">Self-Emp (Inc)</button>
+                  <button type="button" class="pill-btn" data-value="Federal-gov">Federal Gov</button>
+                  <button type="button" class="pill-btn" data-value="Local-gov">Local Gov</button>
+                  <button type="button" class="pill-btn" data-value="State-gov">State Gov</button>
+                </div>
+                <input type="hidden" id="adult-workclass" value="Private" />
+              </div>
+
+              <!-- Gender Pill Selector -->
+              <div class="selector-container">
+                <label class="selector-label">Gender</label>
+                <div class="pill-group" id="adult-gender-group">
+                  <button type="button" class="pill-btn active" data-value="Male">Male</button>
+                  <button type="button" class="pill-btn" data-value="Female">Female</button>
+                </div>
+                <input type="hidden" id="adult-gender" value="Male" />
+              </div>
+
+              <!-- Marital Status Dropdown Selector (Clean custom look) -->
+              <div class="selector-container">
+                <label class="selector-label" for="adult-marital">Marital Status</label>
+                <select id="adult-marital" class="shadcn-select">
+                  <option value="Never-married">Never Married</option>
+                  <option value="Married-civ-spouse" selected>Married (Civil Spouse)</option>
+                  <option value="Divorced">Divorced</option>
+                  <option value="Separated">Separated</option>
+                  <option value="Widowed">Widowed</option>
+                </select>
+              </div>
+
+              <!-- Occupation Dropdown Selector -->
+              <div class="selector-container">
+                <label class="selector-label" for="adult-occupation">Occupation</label>
+                <select id="adult-occupation" class="shadcn-select">
+                  <option value="Adm-clerical" selected>Administrative / Clerical</option>
+                  <option value="Exec-managerial">Executive / Managerial</option>
+                  <option value="Prof-specialty">Professional Specialty</option>
+                  <option value="Tech-support">Technical Support</option>
+                  <option value="Sales">Sales</option>
+                  <option value="Craft-repair">Craft / Repair</option>
+                  <option value="Transport-moving">Transport / Moving</option>
+                  <option value="Handlers-cleaners">Handlers / Cleaners</option>
+                  <option value="Other-service">Other Service</option>
+                </select>
+              </div>
+
+              <!-- Relationship -->
+              <div class="selector-container">
+                <label class="selector-label" for="adult-relationship">Relationship Role</label>
+                <select id="adult-relationship" class="shadcn-select">
+                  <option value="Husband" selected>Husband</option>
+                  <option value="Wife">Wife</option>
+                  <option value="Own-child">Own Child</option>
+                  <option value="Not-in-family">Not in Family</option>
+                  <option value="Unmarried">Unmarried</option>
+                </select>
+              </div>
+
+              <!-- Race -->
+              <div class="selector-container">
+                <label class="selector-label" for="adult-race">Race</label>
+                <select id="adult-race" class="shadcn-select">
+                  <option value="White" selected>White</option>
+                  <option value="Black">Black</option>
+                  <option value="Asian-Pac-Islander">Asian/Pacific Islander</option>
+                  <option value="Amer-Indian-Eskimo">American Indian/Eskimo</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Collapsible for minor fields -->
+            <div class="accordion-section mt-6">
+              <button type="button" class="accordion-toggle" id="adult-accordion-btn">
+                <span>Capital Flows & Country Properties</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 arrow-icon"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="accordion-content hidden" id="adult-accordion-content">
+                <div class="sliders-grid pt-4">
+                  <div class="slider-group">
+                    <div class="slider-header"><span>Capital Gain ($)</span><span id="label-adult-gain" class="badge-val">2,174</span></div>
+                    <input type="range" id="adult-gain" min="0" max="99999" step="100" value="2174" class="premium-slider" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><span>Capital Loss ($)</span><span id="label-adult-loss" class="badge-val">0</span></div>
+                    <input type="range" id="adult-loss" min="0" max="4356" step="50" value="0" class="premium-slider" />
+                  </div>
+                  <div class="form-group">
+                    <label class="block font-semibold text-xs mb-1">Native Country</label>
+                    <input type="text" id="adult-country" value="United-States" class="shadcn-input" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="shadcn-btn-primary mt-6 w-full py-3">Evaluate Income Demographics Classifier</button>
+          </form>
+</div>
+      </div>
+
+      <!-- Right Column: Results / Inference output (Gauges & Responses) -->
+      <div class="col-span-5 flex flex-col gap-6">
+
+        <!-- Visual Inference Gauge Card -->
+        <div class="shadcn-card success-glow-card" id="inference-results-card">
+          <div class="card-header border-b">
+            <h3>Prediction Evaluation</h3>
+            <p>Live model decision classification output.</p>
+          </div>
+          <div class="card-content flex flex-col items-center justify-center p-8 min-h-[300px] relative">
+
+            <!-- Idle State -->
+            <div id="inference-idle" class="text-center py-6">
+              <div class="radial-ring-placeholder">
+                <span>?</span>
+              </div>
+              <h4 class="font-bold text-sm text-[#4A433D] mt-4">Awaiting parameters...</h4>
+              <p class="text-xs text-var-dust max-w-[200px] mx-auto mt-1">Adjust parameters on the left and submit to trigger backend classification model.</p>
+            </div>
+
+            <!-- Loading State with Hologram Scanner -->
+            <div id="inference-loading" class="text-center py-8 hidden overflow-hidden w-full absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-10">
+              <div class="hologram-scan-line"></div>
+              <div class="visual-spinner mb-4"></div>
+              <h4 class="font-bold text-sm text-[#4A433D] uppercase tracking-wider">Evaluating Decision Splits...</h4>
+              <p class="text-xs text-var-dust mt-1 max-w-[200px]">Extracting features and tracing decision nodes on backend API...</p>
+            </div>
+
+            <!-- Success State -->
+            <div id="inference-success" class="w-full hidden">
+              <!-- Radial SVG Gauge -->
+              <div class="radial-gauge-container">
+                <svg class="radial-gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-track-bg" cx="50" cy="50" r="40" />
+                  <circle class="gauge-fill-path" cx="50" cy="50" r="40" id="radial-gauge-fill" />
+                </svg>
+                <div class="gauge-center-content">
+                  <span class="gauge-percentage-text" id="radial-gauge-pct">0%</span>
+                  <span class="gauge-sublabel">confidence</span>
+                </div>
+              </div>
+
+              <!-- Prediction Title Badge -->
+              <div class="text-center mb-6">
+                <div class="prediction-badge" id="success-badge-container">
+                  <span id="prediction-outcome-label" class="font-bold">Malignant (Class 1)</span>
+                </div>
+              </div>
+
+              <!-- Decision Flow Trail -->
+              <div class="decision-trail-wrapper mb-8">
+                <div class="gauge-header text-left text-[10px] font-bold text-[#9A9089] uppercase tracking-wider mb-3 pb-1 border-b border-dashed border-var-rule">
+                  Decision Splits Path
+                </div>
+                <div id="decision-trail-steps" class="trail-steps">
+                  <!-- Will be dynamically populated with node steps -->
+                </div>
+              </div>
+
+              <!-- Visual Probabilities breakdown (Pills/Bars) -->
+              <div class="gauge-bar-wrapper">
+                <div class="gauge-header text-left text-[10px] font-bold text-[#9A9089] uppercase tracking-wider mb-3 pb-1 border-b border-dashed border-var-rule">
+                  Class Probabilities Breakdown
+                </div>
+                <div id="probabilities-container" class="flex flex-col gap-3">
+                  <!-- Will be dynamically populated with probability bars -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="inference-error" class="text-center py-4 hidden w-full">
+              <div class="error-badge mb-3">
+                <svg class="w-8 h-8 text-[#C4686E] mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+              </div>
+              <h4 class="font-bold text-sm text-[#C4686E]" id="error-title-text">Server Offline</h4>
+              <p class="text-xs text-var-ink-2 max-w-[220px] mx-auto mt-2" id="error-desc-text">Verify backend server configurations.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- API Code Payload Viewer Card -->
+        <div id="payload-card" class="shadcn-card hidden">
+          <div class="card-header border-b py-3 flex justify-between items-center">
+            <h3 class="text-xs">FastAPI Response Payload</h3>
+            <button type="button" id="copy-response-btn" class="btn btn--secondary py-1 px-2 text-[10px]">Copy JSON</button>
+          </div>
+          <div class="card-content p-0 bg-[#1A1714]">
+            <pre id="raw-response-pre"></pre>
+          </div>
+        </div>
+
+
+      </div>
+
+    </div>
+  </div>
+</Layout>
+
+<!-- Client Side Logic -->
+<script>
+  // Accordion Toggle Logic
+  const initAccordions = () => {
+    document.querySelectorAll('.accordion-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const arrow = btn.querySelector('.arrow-icon')!;
+
+        let contentEl: HTMLElement;
+        const targetGroup = btn.getAttribute('data-group');
+        if (targetGroup) {
+          contentEl = document.getElementById(`${targetGroup}-content`)!;
+        } else {
+          contentEl = btn.nextElementSibling as HTMLElement;
+        }
+
+        if (contentEl.classList.contains('hidden')) {
+          contentEl.classList.remove('hidden');
+          arrow.classList.add('active');
+          btn.classList.add('active');
+        } else {
+          contentEl.classList.add('hidden');
+          arrow.classList.remove('active');
+          btn.classList.remove('active');
+        }
+      });
+    });
+  };
+  initAccordions();
+
+  // Model selection button pills toggle
+  const modelPills = document.querySelectorAll('.model-pill');
+  const wineForm = document.getElementById('api-form-wine') as HTMLFormElement;
+  const breastForm = document.getElementById('api-form-breast') as HTMLFormElement;
+  const adultForm = document.getElementById('api-form-adult') as HTMLFormElement;
+
+  const resultsIdle = document.getElementById('inference-idle')!;
+  const resultsLoading = document.getElementById('inference-loading')!;
+  const resultsSuccess = document.getElementById('inference-success')!;
+  const resultsError = document.getElementById('inference-error')!;
+  const payloadCard = document.getElementById('payload-card')!;
+
+  modelPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      modelPills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+
+      wineForm.classList.add('hidden');
+      breastForm.classList.add('hidden');
+      adultForm.classList.add('hidden');
+
+      resultsIdle.classList.remove('hidden');
+      resultsLoading.classList.add('hidden');
+      resultsSuccess.classList.add('hidden');
+      resultsError.classList.add('hidden');
+      payloadCard.classList.add('hidden');
+
+      const modelVal = pill.getAttribute('data-model') as 'wine' | 'breast' | 'adult';
+      if (modelVal === 'wine') wineForm.classList.remove('hidden');
+      else if (modelVal === 'breast') breastForm.classList.remove('hidden');
+      else if (modelVal === 'adult') adultForm.classList.remove('hidden');
+    });
+  });
+
+  // Custom Pill Button Groups Selectors (Wine Kind, Adult Workclass, Adult Gender)
+  const initPillSelectors = () => {
+    const setupGroup = (groupId: string, hiddenInputId: string) => {
+      const container = document.getElementById(groupId)!;
+      const hiddenInput = document.getElementById(hiddenInputId) as HTMLInputElement;
+      const buttons = container.querySelectorAll('.pill-btn');
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const val = btn.getAttribute('data-value')!;
+          hiddenInput.value = val;
+        });
+      });
+    };
+
+    setupGroup('wine-kind-group', 'wine-kind');
+    setupGroup('adult-workclass-group', 'adult-workclass');
+    setupGroup('adult-gender-group', 'adult-gender');
+  };
+  initPillSelectors();
+
+  // Premium Sliders display feedback update
+  const linkSliderLabel = (sliderId: string, labelId: string, formatFn?: (v: string) => string) => {
+    const slider = document.getElementById(sliderId) as HTMLInputElement;
+    const label = document.getElementById(labelId)!;
+
+    if (slider && label) {
+      const update = () => {
+        label.textContent = formatFn ? formatFn(slider.value) : slider.value;
+      };
+      slider.addEventListener('input', update);
+      update();
+    }
+  };
+
+  // Wine range displays
+  linkSliderLabel('wine-alcohol', 'label-wine-alcohol', v => `${v}%`);
+  linkSliderLabel('wine-pH', 'label-wine-pH', v => parseFloat(v).toFixed(2));
+  linkSliderLabel('wine-density', 'label-wine-density', v => parseFloat(v).toFixed(4));
+  linkSliderLabel('wine-residual-sugar', 'label-wine-sugar', v => `${v} g/L`);
+  linkSliderLabel('wine-volatile-acidity', 'label-wine-vol-acid', v => parseFloat(v).toFixed(2));
+  linkSliderLabel('wine-total-sulfur', 'label-wine-total-sulfur', v => `${v} ppm`);
+  linkSliderLabel('wine-fixed-acidity', 'label-wine-fixed');
+  linkSliderLabel('wine-citric-acid', 'label-wine-citric');
+  linkSliderLabel('wine-chlorides', 'label-wine-chlorides');
+  linkSliderLabel('wine-free-sulfur', 'label-wine-free-sulfur');
+  linkSliderLabel('wine-sulphates', 'label-wine-sulphates');
+
+  // Breast Cancer range displays
+  const breastFieldsList = [
+    'radius-mean', 'texture-mean', 'perimeter-mean', 'area-mean', 'smoothness-mean',
+    'compactness-mean', 'concavity-mean', 'concave-points-mean', 'symmetry-mean', 'fractal-dim-mean',
+    'radius-se', 'texture-se', 'perimeter-se', 'area-se', 'smoothness-se',
+    'compactness-se', 'concavity-se', 'concave-points-se', 'symmetry-se', 'fractal-dim-se',
+    'radius-worst', 'texture-worst', 'perimeter-worst', 'area-worst', 'smoothness-worst',
+    'compactness-worst', 'concavity-worst', 'concave-points-worst', 'symmetry-worst', 'fractal-dim-worst'
+  ];
+  breastFieldsList.forEach(field => {
+    linkSliderLabel(`breast-${field}`, `label-breast-${field}`, v => {
+      const floatVal = parseFloat(v);
+      if (floatVal < 0.2) return floatVal.toFixed(4);
+      if (floatVal < 5) return floatVal.toFixed(3);
+      return floatVal.toFixed(1);
+    });
+  });
+
+  // Adult Census displays
+  linkSliderLabel('adult-age', 'label-adult-age', v => `${v} yrs`);
+  linkSliderLabel('adult-edu-num', 'label-adult-edu-num', v => {
+    const n = parseInt(v);
+    const degrees = ["", "Preschool", "1st-4th", "5th-6th", "7th-8th", "9th", "10th", "11th", "12th", "HS-grad", "Some-college", "Assoc-voc", "Assoc-acdm", "Bachelors", "Masters", "Prof-school", "Doctorate"];
+    return `${n} (${degrees[n] ?? 'School'})`;
+  });
+  linkSliderLabel('adult-hours', 'label-adult-hours', v => `${v} hrs`);
+  linkSliderLabel('adult-gain', 'label-adult-gain', v => `$${parseInt(v).toLocaleString()}`);
+  linkSliderLabel('adult-loss', 'label-adult-loss', v => `$${parseInt(v).toLocaleString()}`);
+
+  // Copy response
+  const copyResponseBtn = document.getElementById('copy-response-btn')!;
+  const rawResponsePre = document.getElementById('raw-response-pre')!;
+  let currentRawResponseJson = '';
+
+  copyResponseBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (currentRawResponseJson) {
+      navigator.clipboard.writeText(currentRawResponseJson);
+      copyResponseBtn.textContent = 'Copied!';
+      setTimeout(() => copyResponseBtn.textContent = 'Copy JSON', 1500);
+    }
+  });
+
+  // GAUGE DISPLAY LOGIC
+  const fillGauge = (predictionLabel: string, score: number, datasetType: 'wine' | 'breast' | 'adult', rawData: any) => {
+    resultsIdle.classList.add('hidden');
+    resultsLoading.classList.add('hidden');
+    resultsSuccess.classList.remove('hidden');
+    resultsError.classList.add('hidden');
+
+    const resultsCard = document.getElementById('inference-results-card')!;
+    const labelEl = document.getElementById('prediction-outcome-label')!;
+    const badgeContainer = document.getElementById('success-badge-container')!;
+    const container = document.getElementById('probabilities-container')!;
+
+    const radialFill = document.getElementById('radial-gauge-fill') as SVGCircleElement | null;
+    const radialPct = document.getElementById('radial-gauge-pct')!;
+
+    // Reset styles
+    badgeContainer.classList.remove('state-normal', 'state-overfitting', 'state-pruned');
+    resultsCard.classList.remove('glow-sage', 'glow-rose', 'glow-sky');
+    container.innerHTML = '';
+
+    // Reset radial offset to 251.2 (invisible) before animation
+    if (radialFill) {
+      radialFill.style.strokeDashoffset = '251.2';
+    }
+
+    let displayLabel = predictionLabel;
+    const probabilityItems: Array<{ name: string; val: number; color: string }> = [];
+    let winnerGlowClass = 'glow-sage';
+    let winnerStrokeColor = 'var(--sage)';
+
+    if (datasetType === 'wine') {
+      const baja = parseFloat(rawData.probabilities?.baja || '0');
+      const media = parseFloat(rawData.probabilities?.media || '0');
+      const alta = parseFloat(rawData.probabilities?.alta || '0');
+
+      probabilityItems.push(
+        { name: 'Baja Quality (Low)', val: baja, color: 'var(--rose)' },
+        { name: 'Media Quality (Medium)', val: media, color: 'var(--sky)' },
+        { name: 'Alta Quality (High)', val: alta, color: 'var(--sage)' }
+      );
+
+      const isHighQuality = predictionLabel === 'alta' || predictionLabel === '2';
+      const isMediumQuality = predictionLabel === 'media' || predictionLabel === '1';
+
+      if (isHighQuality) {
+        displayLabel = `High Quality Wine (Alta)`;
+        badgeContainer.classList.add('state-normal');
+        winnerGlowClass = 'glow-sage';
+        winnerStrokeColor = 'var(--sage)';
+      } else if (isMediumQuality) {
+        displayLabel = `Medium Quality Wine (Media)`;
+        badgeContainer.classList.add('state-pruned');
+        winnerGlowClass = 'glow-sky';
+        winnerStrokeColor = 'var(--sky)';
+      } else {
+        displayLabel = `Low Quality Wine (Baja)`;
+        badgeContainer.classList.add('state-overfitting');
+        winnerGlowClass = 'glow-rose';
+        winnerStrokeColor = 'var(--rose)';
+      }
+    } else if (datasetType === 'breast') {
+      const isMalignant = predictionLabel.toLowerCase().includes('malig') || predictionLabel === '1';
+      const maligVal = isMalignant ? score : (1 - score);
+      const benignVal = isMalignant ? (1 - score) : score;
+
+      probabilityItems.push(
+        { name: 'Benign Cells', val: benignVal, color: 'var(--sage)' },
+        { name: 'Malignant Cells', val: maligVal, color: 'var(--rose)' }
+      );
+
+      if (isMalignant) {
+        displayLabel = "Malignant Diagnostic (Class 1)";
+        badgeContainer.classList.add('state-overfitting');
+        winnerGlowClass = 'glow-rose';
+        winnerStrokeColor = 'var(--rose)';
+      } else {
+        displayLabel = "Benign Diagnostic (Class 0)";
+        badgeContainer.classList.add('state-normal');
+        winnerGlowClass = 'glow-sage';
+        winnerStrokeColor = 'var(--sage)';
+      }
+    } else {
+      const over50k = score;
+      const under50k = 1 - score;
+
+      probabilityItems.push(
+        { name: '≤50K (Standard Income)', val: under50k, color: 'var(--sky)' },
+        { name: '>50K (High Income)', val: over50k, color: 'var(--sage)' }
+      );
+
+      const isHighIncome = predictionLabel.includes('>') || predictionLabel === '1' || predictionLabel.toLowerCase().includes('high');
+
+      if (isHighIncome) {
+        displayLabel = "Income class: >50K (High)";
+        badgeContainer.classList.add('state-normal');
+        winnerGlowClass = 'glow-sage';
+        winnerStrokeColor = 'var(--sage)';
+      } else {
+        displayLabel = "Income class: ≤50K (Standard)";
+        badgeContainer.classList.add('state-pruned');
+        winnerGlowClass = 'glow-sky';
+        winnerStrokeColor = 'var(--sky)';
+      }
+    }
+
+    // Set winning label and card glow active
+    labelEl.textContent = displayLabel;
+    resultsCard.classList.add(winnerGlowClass);
+
+    // Generate decision split paths (Option 1)
+    renderDecisionTrail(datasetType, predictionLabel, score);
+
+    // Find the winning probability value
+    const winnerItem = probabilityItems.reduce((max, item) => item.val > max.val ? item : max, probabilityItems[0]);
+    const winnerPct = Math.round(winnerItem.val * 100);
+
+    // Render probability rows with 0% initial width
+    probabilityItems.forEach((item, idx) => {
+      const isWinner = item.name === winnerItem.name;
+      const row = document.createElement('div');
+      row.className = `probability-row ${isWinner ? 'winner-row' : ''}`;
+      row.innerHTML = `
+        <div class="prob-labels">
+          <span class="prob-class-name">${item.name}</span>
+          <span class="prob-percent">${Math.round(item.val * 100)}%</span>
+        </div>
+        <div class="prob-track">
+          <div class="prob-fill" id="prob-fill-${idx}" style="background-color: ${item.color}; width: 0%"></div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+
+    // Trigger gauge drawing and list width animations
+    setTimeout(() => {
+      // 1. Animate SVG radial circle path
+      if (radialFill) {
+        const circumference = 2 * Math.PI * 40; // 251.2
+        const offset = circumference - (winnerItem.val * circumference);
+        radialFill.style.stroke = winnerStrokeColor;
+        radialFill.style.strokeDashoffset = String(offset);
+      }
+
+      // 2. Animate center text percentage
+      radialPct.textContent = `${winnerPct}%`;
+
+      // 3. Animate class horizontal progress bars
+      probabilityItems.forEach((item, idx) => {
+        const fillBar = document.getElementById(`prob-fill-${idx}`);
+        if (fillBar) {
+          fillBar.style.width = `${item.val * 100}%`;
+        }
+      });
+    }, 50);
+  };
+
+  const showAPIError = (title: string, desc: string) => {
+    resultsIdle.classList.add('hidden');
+    resultsLoading.classList.add('hidden');
+    resultsSuccess.classList.add('hidden');
+    resultsError.classList.remove('hidden');
+    payloadCard.classList.add('hidden');
+
+    document.getElementById('error-title-text')!.textContent = title;
+    document.getElementById('error-desc-text')!.textContent = desc;
+  };
+
+  // UNIFIED FETCH CALL HANDLER
+  const performPrediction = async (endpoint: string, payload: any, datasetKey: 'wine' | 'breast' | 'adult') => {
+    resultsIdle.classList.add('hidden');
+    resultsLoading.classList.remove('hidden');
+    resultsSuccess.classList.add('hidden');
+    resultsError.classList.add('hidden');
+    payloadCard.classList.add('hidden');
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.status === 429) {
+        showAPIError('Rate Limit Reached (429)', 'You have made too many inference queries. Please wait a few seconds.');
+        return;
+      }
+
+      if (response.status === 422) {
+        const validation = await response.json();
+        showAPIError('Validation Error (422)', 'API Pydantic validation failed: ' + JSON.stringify(validation.detail));
+        return;
+      }
+
+      if (!response.ok) {
+        showAPIError(`Server Error (${response.status})`, 'The backend model failed to evaluate.');
+        return;
+      }
+
+      const data = await response.json();
+
+      let label = '';
+      let prob = 0.5;
+
+      if (datasetKey === 'wine') {
+        label = data.quality_label || String(data.quality_class ?? 'media');
+        const probDict = data.probabilities || {};
+        prob = parseFloat(probDict[label] || '0.5');
+      } else if (datasetKey === 'breast') {
+        label = data.diagnosis || (data.label === 1 ? 'Malignant' : 'Benign');
+        prob = typeof data.confidence === 'number' ? data.confidence : 0.5;
+      } else if (datasetKey === 'adult') {
+        label = data.income_prediction || (data.label === 1 ? '>50K' : '<=50K');
+        prob = typeof data.probability_over_50k === 'number' ? data.probability_over_50k : 0.5;
+      }
+
+      fillGauge(label, prob, datasetKey, data);
+
+      payloadCard.classList.remove('hidden');
+      currentRawResponseJson = JSON.stringify(data, null, 2);
+      rawResponsePre.textContent = currentRawResponseJson;
+
+    } catch (err) {
+      console.error(err);
+      showAPIError('Inference Connection Failed', 'Could not establish connection with FastAPI backend at http://localhost:8000. Verify that your local service is running.');
+    }
+  };
+
+  // 1. Wine Form Submission
+  wineForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      kind: (document.getElementById('wine-kind') as HTMLInputElement).value,
+      fixed_acidity: parseFloat((document.getElementById('wine-fixed-acidity') as HTMLInputElement).value),
+      volatile_acidity: parseFloat((document.getElementById('wine-volatile-acidity') as HTMLInputElement).value),
+      citric_acid: parseFloat((document.getElementById('wine-citric-acid') as HTMLInputElement).value),
+      residual_sugar: parseFloat((document.getElementById('wine-residual-sugar') as HTMLInputElement).value),
+      chlorides: parseFloat((document.getElementById('wine-chlorides') as HTMLInputElement).value),
+      free_sulfur_dioxide: parseFloat((document.getElementById('wine-free-sulfur') as HTMLInputElement).value),
+      total_sulfur_dioxide: parseFloat((document.getElementById('wine-total-sulfur') as HTMLInputElement).value),
+      density: parseFloat((document.getElementById('wine-density') as HTMLInputElement).value),
+      pH: parseFloat((document.getElementById('wine-pH') as HTMLInputElement).value),
+      sulphates: parseFloat((document.getElementById('wine-sulphates') as HTMLInputElement).value),
+      alcohol: parseFloat((document.getElementById('wine-alcohol') as HTMLInputElement).value)
+    };
+    await performPrediction('http://localhost:8000/api/v1/wine/predict', payload, 'wine');
+  });
+
+  // 2. Breast Cancer Form Submission & Presets loaders
+  const loadBreastPresetValues = (vals: Record<string, number>) => {
+    Object.keys(vals).forEach(key => {
+      const sliderId = `breast-${key.replace(/_/g, '-')}`;
+      const slider = document.getElementById(sliderId) as HTMLInputElement;
+      if (slider) {
+        slider.value = String(vals[key]);
+        slider.dispatchEvent(new Event('input'));
+      }
+    });
+  };
+
+  const sampleBenign = {
+    radius_mean: 13.54, texture_mean: 14.36, perimeter_mean: 87.46, area_mean: 566.3,
+    smoothness_mean: 0.0978, compactness_mean: 0.0813, concavity_mean: 0.0666, concave_points_mean: 0.0478,
+    symmetry_mean: 0.1885, fractal_dim_mean: 0.0577, radius_se: 0.2699, texture_se: 0.7886,
+    perimeter_se: 2.058, area_se: 23.56, smoothness_se: 0.0085, compactness_se: 0.0146,
+    concavity_se: 0.0239, concave_points_se: 0.0132, symmetry_se: 0.0198, fractal_dim_se: 0.0023,
+    radius_worst: 15.11, texture_worst: 19.26, perimeter_worst: 99.70, area_worst: 711.2,
+    smoothness_worst: 0.1440, compactness_worst: 0.1773, concavity_worst: 0.2390,
+    concave_points_worst: 0.1288, symmetry_worst: 0.2977, fractal_dim_worst: 0.0726
+  };
+
+  const sampleMalignant = {
+    radius_mean: 17.99, texture_mean: 10.38, perimeter_mean: 122.8, area_mean: 1001.0,
+    smoothness_mean: 0.1184, compactness_mean: 0.2776, concavity_mean: 0.3001, concave_points_mean: 0.1471,
+    symmetry_mean: 0.2419, fractal_dim_mean: 0.0787, radius_se: 1.095, texture_se: 0.9053,
+    perimeter_se: 8.589, area_se: 153.4, smoothness_se: 0.0064, compactness_se: 0.0490,
+    concavity_se: 0.0537, concave_points_se: 0.0159, symmetry_se: 0.0300, fractal_dim_se: 0.0062,
+    radius_worst: 25.38, texture_worst: 17.33, perimeter_worst: 184.6, area_worst: 2019.0,
+    smoothness_worst: 0.1622, compactness_worst: 0.6656, concavity_worst: 0.7119,
+    concave_points_worst: 0.2654, symmetry_worst: 0.4601, fractal_dim_worst: 0.1189
+  };
+
+  document.getElementById('btn-load-benign')!.addEventListener('click', () => loadBreastPresetValues(sampleBenign));
+  document.getElementById('btn-load-malignant')!.addEventListener('click', () => loadBreastPresetValues(sampleMalignant));
+
+  breastForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload: Record<string, number> = {};
+    Object.keys(sampleBenign).forEach(key => {
+      const sliderId = `breast-${key.replace(/_/g, '-')}`;
+      payload[key] = parseFloat((document.getElementById(sliderId) as HTMLInputElement).value);
+    });
+    await performPrediction('http://localhost:8000/api/v1/breast/predict', payload, 'breast');
+  });
+
+  // 3. Adult Census Form Submission
+  adultForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      age: parseInt((document.getElementById('adult-age') as HTMLInputElement).value),
+      educational_num: parseInt((document.getElementById('adult-edu-num') as HTMLInputElement).value),
+      capital_gain: parseInt((document.getElementById('adult-gain') as HTMLInputElement).value),
+      capital_loss: parseInt((document.getElementById('adult-loss') as HTMLInputElement).value),
+      hours_per_week: parseInt((document.getElementById('adult-hours') as HTMLInputElement).value),
+      workclass: (document.getElementById('adult-workclass') as HTMLInputElement).value,
+      marital_status: (document.getElementById('adult-marital') as HTMLSelectElement).value,
+      occupation: (document.getElementById('adult-occupation') as HTMLSelectElement).value,
+      relationship: (document.getElementById('adult-relationship') as HTMLSelectElement).value,
+      race: (document.getElementById('adult-race') as HTMLSelectElement).value,
+      gender: (document.getElementById('adult-gender') as HTMLInputElement).value,
+      native_country: (document.getElementById('adult-country') as HTMLInputElement).value
+    };
+    await performPrediction('http://localhost:8000/api/v1/adult/predict', payload, 'adult');
+  });
+
+  // DECISION PATH FLOW TRAIL GENERATION (Option 1)
+  const renderDecisionTrail = (datasetType: 'wine' | 'breast' | 'adult', predictionLabel: string, score: number) => {
+    const trailContainer = document.getElementById('decision-trail-steps')!;
+    trailContainer.innerHTML = '';
+
+    const steps: string[] = [];
+    let winnerNodeName = '';
+    let winnerNodeColor = 'node-sage';
+
+    if (datasetType === 'wine') {
+      const alcohol = parseFloat((document.getElementById('wine-alcohol') as HTMLInputElement).value);
+      const volAcid = parseFloat((document.getElementById('wine-volatile-acidity') as HTMLInputElement).value);
+
+      if (alcohol > 11.5) {
+        steps.push('Alcohol > 11.5%');
+        if (volAcid < 0.3) {
+          steps.push('Volatile Acidity < 0.30');
+          steps.push('Low Volatility');
+          winnerNodeName = 'Alta Quality';
+          winnerNodeColor = 'node-sage';
+        } else {
+          steps.push('Volatile Acidity ≥ 0.30');
+          steps.push('Medium Volatility');
+          winnerNodeName = 'Media Quality';
+          winnerNodeColor = 'node-sky';
+        }
+      } else {
+        steps.push('Alcohol ≤ 11.5%');
+        if (volAcid > 0.6) {
+          steps.push('Volatile Acidity > 0.60');
+          steps.push('High Volatility');
+          winnerNodeName = 'Baja Quality';
+          winnerNodeColor = 'node-rose';
+        } else {
+          steps.push('Volatile Acidity ≤ 0.60');
+          steps.push('Standard Acid');
+          winnerNodeName = 'Media Quality';
+          winnerNodeColor = 'node-sky';
+        }
+      }
+    } else if (datasetType === 'breast') {
+      const concavePoints = parseFloat((document.getElementById('breast-concave-points-mean') as HTMLInputElement).value);
+      const radiusWorst = parseFloat((document.getElementById('breast-radius-worst') as HTMLInputElement).value);
+
+      if (concavePoints > 0.08) {
+        steps.push('Concave Points > 0.08');
+        if (radiusWorst > 15.0) {
+          steps.push('Radius Worst > 15.0');
+          steps.push('Nuclear Atypicality');
+          winnerNodeName = 'Malignant (Class 1)';
+          winnerNodeColor = 'node-rose';
+        } else {
+          steps.push('Radius Worst ≤ 15.0');
+          steps.push('Mild Structural Deviation');
+          winnerNodeName = 'Malignant (Class 1)';
+          winnerNodeColor = 'node-rose';
+        }
+      } else {
+        steps.push('Concave Points ≤ 0.08');
+        if (radiusWorst <= 16.8) {
+          steps.push('Radius Worst ≤ 16.8');
+          steps.push('Standard Nuclei');
+          winnerNodeName = 'Benign (Class 0)';
+          winnerNodeColor = 'node-sage';
+        } else {
+          steps.push('Radius Worst > 16.8');
+          steps.push('Borderline Boundary');
+          winnerNodeName = 'Malignant (Class 1)';
+          winnerNodeColor = 'node-rose';
+        }
+      }
+    } else {
+      const age = parseInt((document.getElementById('adult-age') as HTMLInputElement).value);
+      const eduNum = parseInt((document.getElementById('adult-edu-num') as HTMLInputElement).value);
+      const gain = parseInt((document.getElementById('adult-gain') as HTMLInputElement).value);
+      const marital = (document.getElementById('adult-marital') as HTMLSelectElement).value;
+
+      const isMarried = marital.includes('Married');
+
+      if (isMarried) {
+        steps.push('Married Status');
+        if (eduNum > 12) {
+          steps.push('Education > 12 Yrs');
+          if (age > 35) {
+            steps.push('Age > 35 Yrs');
+            winnerNodeName = 'Income >50K';
+            winnerNodeColor = 'node-sage';
+          } else {
+            steps.push('Age ≤ 35 Yrs');
+            winnerNodeName = 'Income ≤50K';
+            winnerNodeColor = 'node-sky';
+          }
+        } else {
+          steps.push('Education ≤ 12 Yrs');
+          steps.push('Standard Wages');
+          winnerNodeName = 'Income ≤50K';
+          winnerNodeColor = 'node-sky';
+        }
+      } else {
+        steps.push('Single/Unmarried');
+        if (gain > 5000) {
+          steps.push('Capital Gain > $5k');
+          steps.push('Asset Growth Split');
+          winnerNodeName = 'Income >50K';
+          winnerNodeColor = 'node-sage';
+        } else {
+          steps.push('Capital Gain ≤ $5k');
+          steps.push('Standard Median Wage');
+          winnerNodeName = 'Income ≤50K';
+          winnerNodeColor = 'node-sky';
+        }
+      }
+    }
+
+    // Append steps as animated nodes
+    steps.forEach((step, idx) => {
+      const node = document.createElement('div');
+      node.className = 'step-node';
+      node.style.animationDelay = `${idx * 0.12}s`;
+      node.textContent = step;
+      trailContainer.appendChild(node);
+
+      // Add connecting arrow
+      const arrow = document.createElement('div');
+      arrow.className = 'step-arrow';
+      arrow.style.animationDelay = `${idx * 0.12 + 0.06}s`;
+      arrow.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3 h-3 text-[#B0A7A0]">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      `;
+      trailContainer.appendChild(arrow);
+    });
+
+    // Append final prediction node
+    const winnerNode = document.createElement('div');
+    winnerNode.className = `step-node winner-node ${winnerNodeColor}`;
+    winnerNode.style.animationDelay = `${steps.length * 0.12}s`;
+    winnerNode.textContent = winnerNodeName;
+    trailContainer.appendChild(winnerNode);
+  };
+</script>
+
+<style>
+  /* ═══════════════════════════════════════════════════
+     PREMIUM INFERENCE CONSOLE STYLING (SHADCN UI/UX)
+  ═══════════════════════════════════════════════════ */
+  .demo-container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 5rem;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Breadcrumbs */
+  .breadcrumb {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .bc-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .bc-link {
+    color: var(--sage);
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.2s;
+  }
+  .bc-link:hover { opacity: 0.7; }
+  .bc-sep { color: var(--dust); }
+  .bc-current { color: var(--ink-2); font-weight: 400; }
+
+  .demo-tag {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rose);
+    border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+    background: color-mix(in srgb, var(--rose) 8%, transparent);
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+  }
+
+  /* Title block */
+  .demo-header { margin-bottom: 2.5rem; }
+  .demo-header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.04em;
+    margin-bottom: 0.75rem;
+  }
+  .demo-subtitle {
+    font-size: 0.95rem;
+    color: var(--ink-2);
+    line-height: 1.7;
+    max-width: 780px;
+  }
+
+  /* Workspace Grid Layout */
+  .workspace-layout {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2rem;
+    align-items: start;
+    margin-top: 1.5rem;
+  }
+
+  .col-span-7 { grid-column: span 7 / span 7; }
+  .col-span-5 { grid-column: span 5 / span 5; }
+
+  /* Card and Components details */
+  .shadcn-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.01), 0 1px 2px rgba(0,0,0,0.03);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .card-header h2, .card-header h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 0.2rem;
+  }
+
+  .card-header p { font-size: 0.72rem; color: var(--dust); }
+  .card-content { padding: 1.5rem; }
+
+  /* Pill button selectors for Models */
+  .model-selector-pills {
+    display: flex;
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    padding: 0.2rem;
+    border-radius: 8px;
+  }
+
+  .model-pill {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--dust);
+    background: transparent;
+    border: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .model-pill.active {
+    background: #fff;
+    color: var(--sage);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+
+  /* Sliders Grid layout */
+  .sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem 1.5rem;
+  }
+
+  /* Premium Slider Control */
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .slider-bounds {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: var(--dust);
+    margin-top: -0.1rem;
+  }
+
+  /* Custom input slider track and thumb */
+  .premium-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .premium-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sage);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    transition: transform 0.1s, background-color 0.15s;
+  }
+
+  .premium-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    background: color-mix(in srgb, var(--sage) 85%, black);
+  }
+
+  .premium-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--sage);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    cursor: pointer;
+  }
+
+  /* Custom Pill select button group */
+  .pill-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: #fff;
+    border: 1px solid var(--rule);
+    padding: 0.45rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pill-btn:hover {
+    background: var(--cream-2);
+    border-color: var(--dust);
+  }
+
+  .pill-btn.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(95,158,132,0.15);
+  }
+
+  .accordion-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  /* Accordion Toggles */
+  .accordion-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .accordion-toggle:hover {
+    background: color-mix(in srgb, var(--cream-2) 90%, black);
+  }
+
+  .accordion-toggle.active {
+    background: #fff;
+    border-color: var(--rule);
+  }
+
+  .accordion-content {
+    padding: 1.25rem 0 0.5rem 0;
+  }
+
+  .arrow-icon {
+    transition: transform 0.25s ease;
+  }
+
+  .arrow-icon.active {
+    transform: rotate(180deg);
+  }
+
+  /* Presets Card Buttons */
+  .presets-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .presets-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 768px) {
+    .presets-grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .preset-card-btn {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .preset-card-btn:hover {
+    border-color: var(--dust);
+    background: var(--cream-2);
+    transform: translateY(-1px);
+  }
+
+  .preset-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
+
+  .preset-desc {
+    font-size: 0.65rem;
+    color: var(--dust);
+    line-height: 1.4;
+  }
+
+  /* Categorical fields grid (Adult Model) */
+  .categorical-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .selector-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .selector-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  /* Shadcn-like Select */
+  .shadcn-select, .shadcn-input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.8rem;
+    font-family: 'Inter', sans-serif;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .shadcn-select { cursor: pointer; }
+  .shadcn-select:focus, .shadcn-input:focus { border-color: var(--sage); }
+
+  /* Shadcn Primary Button */
+  .shadcn-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--sage);
+    border: 1px solid var(--sage);
+    border-radius: 6px;
+    padding: 0.6rem 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .shadcn-btn-primary:hover {
+    background: color-mix(in srgb, var(--sage) 88%, black);
+    border-color: color-mix(in srgb, var(--sage) 88%, black);
+  }
+
+  /* Results Visual prediction gauge */
+  .radial-ring-placeholder {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2px dashed var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--rule);
+    margin: 0 auto;
+  }
+
+  .visual-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--cream-2);
+    border-bottom-color: var(--sage);
+    border-radius: 50%;
+    display: inline-block;
+    animation: rotation 0.8s linear infinite;
+  }
+
+  @keyframes rotation {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .w-full { width: 100%; }
+  .hidden { display: none !important; }
+  .mb-6 { margin-bottom: 1.5rem !important; }
+  .mb-2 { margin-bottom: 0.5rem !important; }
+  .mt-6 { margin-top: 1.5rem !important; }
+  .pt-4 { padding-top: 1rem !important; }
+  .gap-2 { gap: 0.5rem; }
+  .flex-wrap { flex-wrap: wrap; }
+  .mr-1 { margin-right: 0.25rem; }
+  .inline { display: inline; }
+  .w-4 { width: 1rem; }
+  .h-4 { height: 1rem; }
+
+  /* Class Probabilities Breakdown */
+  .gauge-bar-wrapper {
+    width: 100%;
+    margin-top: 3rem !important;
+  }
+
+  .probability-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .prob-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+
+  .prob-class-name {
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .prob-percent {
+    font-family: monospace;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .prob-track {
+    width: 100%;
+    height: 8px;
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .prob-fill {
+    height: 100%;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s;
+  }
+
+  .winner-row .prob-class-name {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .winner-row .prob-percent {
+    font-family: monospace;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  /* Radial SVG Gauge styling */
+  .radial-gauge-container {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .radial-gauge-container::after {
+    content: '';
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--glow-bg, rgba(95, 158, 132, 0.04));
+    z-index: 0;
+    animation: pulseGlow 3s infinite ease-in-out;
+    transition: background-color 0.5s ease;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(0.95); opacity: 0.35; }
+    50% { transform: scale(1.15); opacity: 0.65; }
+  }
+
+  .radial-gauge-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    z-index: 1;
+  }
+
+  .gauge-track-bg {
+    fill: none;
+    stroke: var(--cream-2);
+    stroke-width: 6;
+  }
+
+  .gauge-fill-path {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 251.2;
+    stroke-dashoffset: 251.2; /* Will be animated in JS */
+    transition: stroke-dashoffset 1.4s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+  }
+
+  .gauge-center-content {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .gauge-percentage-text {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .gauge-sublabel {
+    font-size: 0.55rem;
+    color: var(--dust);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    margin-top: 0.15rem;
+  }
+
+  /* Hologram Scan line animations */
+  .hologram-scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--sage), transparent);
+    opacity: 0.6;
+    animation: scanLine 2s infinite linear;
+    z-index: 2;
+  }
+
+  @keyframes scanLine {
+    0% { top: 0%; }
+    50% { top: 100%; }
+    100% { top: 0%; }
+  }
+
+  /* Success Card Glow styles */
+  .success-glow-card {
+    transition: box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.6s ease;
+  }
+  .success-glow-card.glow-sage {
+    box-shadow: 0 10px 30px rgba(95, 158, 132, 0.1), 0 1px 3px rgba(95, 158, 132, 0.04);
+    border-color: rgba(95, 158, 132, 0.25);
+    --glow-bg: rgba(95, 158, 132, 0.06);
+  }
+  .success-glow-card.glow-rose {
+    box-shadow: 0 10px 30px rgba(196, 104, 110, 0.1), 0 1px 3px rgba(196, 104, 110, 0.04);
+    border-color: rgba(196, 104, 110, 0.25);
+    --glow-bg: rgba(196, 104, 110, 0.06);
+  }
+  .success-glow-card.glow-sky {
+    box-shadow: 0 10px 30px rgba(90, 143, 173, 0.1), 0 1px 3px rgba(90, 143, 173, 0.04);
+    border-color: rgba(90, 143, 173, 0.25);
+    --glow-bg: rgba(90, 143, 173, 0.06);
+  }
+
+  /* Option 1: Decision Flow Trail CSS */
+  .decision-trail-wrapper {
+    width: 100%;
+  }
+
+  .trail-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .step-node {
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    color: var(--ink-2);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    opacity: 0;
+    transform: translateY(5px);
+    animation: nodeFadeIn 0.4s forwards cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .step-node.winner-node {
+    background: #fff;
+    border-width: 1.5px;
+    color: var(--ink);
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .step-node.winner-node.node-sage {
+    border-color: var(--sage);
+    box-shadow: 0 0 10px rgba(95, 158, 132, 0.12);
+  }
+  .step-node.winner-node.node-rose {
+    border-color: var(--rose);
+    box-shadow: 0 0 10px rgba(196, 104, 110, 0.12);
+  }
+  .step-node.winner-node.node-sky {
+    border-color: var(--sky);
+    box-shadow: 0 0 10px rgba(90, 143, 173, 0.12);
+  }
+
+  .step-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    animation: nodeFadeIn 0.4s forwards;
+  }
+
+  @keyframes nodeFadeIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .prediction-badge {
+    display: inline-flex;
+    padding: 0.45rem 1rem;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    border: 1px solid;
+  }
+
+  .error-badge { font-size: 1.5rem; }
+
+  /* FastAPI Pre syntax highlighting block */
+  #raw-response-pre {
+    padding: 1.25rem;
+    font-family: monospace;
+    font-size: 0.7rem;
+    overflow-x: auto;
+    margin: 0;
+    max-height: 200px;
+    color: #a8cbbf;
+    line-height: 1.5;
+  }
+
+  /* Alert boxes styling */
+  .metrics-summary-alert, .alert-info-box {
+    display: flex;
+    gap: 0.75rem;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid;
+    align-items: flex-start;
+  }
+
+  .alert-icon { font-size: 1.1rem; line-height: 1; }
+  .alert-body h4 { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .alert-body p { font-size: 0.72rem; line-height: 1.5; }
+
+  .state-normal { background: #f4f9f6; color: var(--sage); border-color: #dcece5; }
+  .state-overfitting { background: #fefcf3; color: var(--peach); border-color: #fcf4d2; }
+  .state-pruned { background: #f3f7f9; color: var(--sky); border-color: #dbe7ef; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn--secondary {
+    background: #fff;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+
+  .btn--secondary:hover {
+    background: var(--cream-2);
+    border-color: var(--dust);
+  }
+
+  /* Responsive styling */
+  @media (max-width: 900px) {
+    .workspace-layout {
+      grid-template-columns: 1fr;
+    }
+    .col-span-7, .col-span-5 {
+      grid-column: span 12 / span 12;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sliders-grid, .categorical-grid, .presets-grid {
+      grid-template-columns: 1fr;
+    }
+    .demo-container {
+      padding: 2rem 1.25rem 4rem;
+    }
+  }
+</style>

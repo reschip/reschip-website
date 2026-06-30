@@ -16,6 +16,11 @@ const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
 
+const featuredProjects = (await getCollection('portfolio'))
+  .filter(project => project.data.featured)
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99))
+  .slice(0, 4);
+
 const folderColors: Record<string, string> = {
   dev:       'var(--sky)',
   labs:      'var(--mauve)',
@@ -66,16 +71,28 @@ const folderLabels: Record<string, string> = {
         Science at Cinvestav, exploring advanced AI research.
       </p>
 
-      <!-- Option A: Blog quick-access link -->
-      <a href="/blog" class="hero__blog-link" id="hero-blog-link">
-        <span class="hero__blog-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-          </svg>
-          Blog
-        </span>
-        <span class="hero__blog-arrow">→</span>
-      </a>
+      <div class="hero__links">
+        <a href="#portfolio-section" class="hero__blog-link" id="hero-portfolio-link">
+          <span class="hero__blog-pill" style="color:var(--rose);border-color:color-mix(in srgb,var(--rose) 30%,transparent);background:color-mix(in srgb,var(--rose) 10%,transparent)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke:var(--rose)">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            Portfolio
+          </span>
+          <span class="hero__blog-arrow" style="color:var(--rose)">→</span>
+        </a>
+
+        <!-- Option A: Blog quick-access link -->
+        <a href="/blog" class="hero__blog-link" id="hero-blog-link">
+          <span class="hero__blog-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            Blog
+          </span>
+          <span class="hero__blog-arrow">→</span>
+        </a>
+      </div>
 
       <div class="hero__socials">
         <a href="https://www.linkedin.com/in/andreschipol/" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
@@ -255,7 +272,58 @@ const folderLabels: Record<string, string> = {
       </div>
     </section>
 
+    <!-- PORTFOLIO / FEATURED PROJECTS -->
+    <section class="section section--portfolio reveal" id="portfolio-section">
+      <h2 class="section-kicker">Portfolio</h2>
+      <div class="portfolio-section-head">
+        <p class="section-sub">Featured AI models, agentic workflows, and software systems.</p>
+        <a href="/portfolio" class="portfolio-view-all" id="portfolio-view-all">View catalog →</a>
+      </div>
 
+      <div class="portfolio-grid">
+        {featuredProjects.map((project, i) => {
+          return (
+            <div class="project-card" style={`--card-delay:${i * 100}ms`}>
+              <div class="project-card__image-wrap">
+                {project.data.image && (
+                  <img src={project.data.image} alt={project.data.title} class="project-card__image" loading="lazy" decoding="async" />
+                )}
+                <span class="project-card__category">{project.data.category}</span>
+              </div>
+              <div class="project-card__content">
+                <h3 class="project-card__title">{project.data.title}</h3>
+                <p class="project-card__desc">{project.data.description}</p>
+                <div class="project-card__tags">
+                  {project.data.tags.map(tag => (
+                    <span class="project-card__tag">{tag}</span>
+                  ))}
+                </div>
+                <div class="project-card__links">
+                  {project.data.githubUrl && (
+                    <a href={project.data.githubUrl} target="_blank" rel="noopener noreferrer" class="project-card__link">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon">
+                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                      </svg>
+                      Code
+                    </a>
+                  )}
+                  {project.data.liveUrl && (
+                    <a href={project.data.liveUrl} target="_blank" rel="noopener noreferrer" class="project-card__link">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                      Live
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
 
     <!-- TECH STACK — infinite marquee ticker -->
     <section class="section section--stack reveal">
@@ -1090,6 +1158,171 @@ const folderLabels: Record<string, string> = {
   .cta-link:hover svg { transform: translateX(3px); }
 
 
+
+  /* ═══════════════════════════════════════════════════
+     PORTFOLIO SECTION
+  ═══════════════════════════════════════════════════ */
+  .portfolio-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .portfolio-view-all {
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--rose);
+    text-decoration: none;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    transition: opacity .2s, transform .2s;
+    display: inline-block;
+  }
+  .portfolio-view-all:hover { opacity: .7; transform: translateX(3px); }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: hpFadeUp .5s ease forwards;
+    animation-delay: var(--card-delay, 0ms);
+  }
+
+  .project-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--sage-lt);
+    box-shadow: 0 8px 24px rgba(95,158,132,.06);
+  }
+
+  .project-card__image-wrap {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--cream-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .project-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s ease;
+  }
+
+  .project-card:hover .project-card__image {
+    transform: scale(1.03);
+  }
+
+  .project-card__category {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sage);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--rule);
+    padding: 0.25rem 0.6rem;
+    border-radius: 99px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    z-index: 1;
+  }
+
+  .project-card__content {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .project-card__title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .project-card__desc {
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    flex: 1;
+  }
+
+  .project-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+  }
+
+  .project-card__tag {
+    font-size: 0.62rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+  }
+
+  .project-card__links {
+    display: flex;
+    gap: 1rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.75rem;
+    margin-top: auto;
+  }
+
+  .project-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--dust);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .project-card__link:hover {
+    color: var(--sage);
+  }
+
+  .link-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .hero__links {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+
+
   /* ═══════════════════════════════════════════════════
      OPTION B — LATEST POSTS (HOME)
   ═══════════════════════════════════════════════════ */
@@ -1404,6 +1637,9 @@ const folderLabels: Record<string, string> = {
     /* Terminal */
     .term-body { font-size: .78rem; }
     .log-id { display: none; }
+
+    /* Portfolio */
+    .portfolio-grid { grid-template-columns: 1fr; }
   }
 
   /* ═══════════════════════════════════════════════════
