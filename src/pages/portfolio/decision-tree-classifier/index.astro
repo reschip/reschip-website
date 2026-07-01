@@ -597,7 +597,7 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8000';
 <script>
   // Get API Base URL from Astro container dataset
   const demoContainer = document.getElementById('demo-container')!;
-  const API_BASE_URL = demoContainer.getAttribute('data-api-url') || 'http://localhost:8000';
+  const API_BASE_URL = (demoContainer.getAttribute('data-api-url') || 'http://localhost:8000').replace(/\/+$/, '');
 
   // Accordion Toggle Logic
   const initAccordions = () => {
