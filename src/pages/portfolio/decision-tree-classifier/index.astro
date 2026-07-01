@@ -560,14 +560,14 @@ import Layout from '../../../layouts/Layout.astro';
             </div>
 
             <!-- Error State -->
-            <div id="inference-error" class="text-center py-4 hidden w-full">
-              <div class="error-badge mb-3">
-                <svg class="w-8 h-8 text-[#C4686E] mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div id="inference-error" class="hidden w-full flex flex-col items-center justify-center p-5 border border-[#F5E6E6] bg-[#FCF8F8] rounded-lg">
+              <div class="flex items-center gap-2 mb-2 text-[#C4686E]">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
+                <h4 class="font-bold text-sm" id="error-title-text">Inference Connection Failed</h4>
               </div>
-              <h4 class="font-bold text-sm text-[#C4686E]" id="error-title-text">Server Offline</h4>
-              <p class="text-xs text-var-ink-2 max-w-[220px] mx-auto mt-2" id="error-desc-text">Verify backend server configurations.</p>
+              <p class="text-xs text-var-ink-2 max-w-[320px] mx-auto text-center" id="error-desc-text">Could not establish connection with FastAPI backend at http://localhost:8000. Verify that your local service is running.</p>
             </div>
 
           </div>
