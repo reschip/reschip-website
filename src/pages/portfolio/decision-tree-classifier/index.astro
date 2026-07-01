@@ -1,5 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+
+const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8000';
 ---
 
 <Layout
@@ -7,7 +9,7 @@ import Layout from '../../../layouts/Layout.astro';
   description="An end-to-end machine learning system deploying decision tree classifiers on Wine Quality, Breast Cancer, and Adult Income datasets via a FastAPI backend hosted on DigitalOcean."
   showCanvas={false}
 >
-  <div class="demo-container">
+  <div class="demo-container" id="demo-container" data-api-url={apiBaseUrl}>
     <!-- Breadcrumbs -->
     <nav class="breadcrumb">
       <div class="bc-left">
@@ -593,6 +595,10 @@ import Layout from '../../../layouts/Layout.astro';
 
 <!-- Client Side Logic -->
 <script>
+  // Get API Base URL from Astro container dataset
+  const demoContainer = document.getElementById('demo-container')!;
+  const API_BASE_URL = demoContainer.getAttribute('data-api-url') || 'http://localhost:8000';
+
   // Accordion Toggle Logic
   const initAccordions = () => {
     document.querySelectorAll('.accordion-toggle').forEach(btn => {
@@ -972,7 +978,7 @@ import Layout from '../../../layouts/Layout.astro';
 
     } catch (err) {
       console.error(err);
-      showAPIError('Inference Connection Failed', 'Could not establish connection with FastAPI backend at http://localhost:8000. Verify that your local service is running.');
+      showAPIError('Inference Connection Failed', `Could not establish connection with FastAPI backend at ${API_BASE_URL}. Verify that your service is running.`);
     }
   };
 
@@ -993,7 +999,7 @@ import Layout from '../../../layouts/Layout.astro';
       sulphates: parseFloat((document.getElementById('wine-sulphates') as HTMLInputElement).value),
       alcohol: parseFloat((document.getElementById('wine-alcohol') as HTMLInputElement).value)
     };
-    await performPrediction('http://localhost:8000/api/v1/wine/predict', payload, 'wine');
+    await performPrediction(`${API_BASE_URL}/api/v1/wine/predict`, payload, 'wine');
   });
 
   // 2. Breast Cancer Form Submission & Presets loaders
@@ -1040,7 +1046,7 @@ import Layout from '../../../layouts/Layout.astro';
       const sliderId = `breast-${key.replace(/_/g, '-')}`;
       payload[key] = parseFloat((document.getElementById(sliderId) as HTMLInputElement).value);
     });
-    await performPrediction('http://localhost:8000/api/v1/breast/predict', payload, 'breast');
+    await performPrediction(`${API_BASE_URL}/api/v1/breast/predict`, payload, 'breast');
   });
 
   // 3. Adult Census Form Submission
@@ -1060,7 +1066,7 @@ import Layout from '../../../layouts/Layout.astro';
       gender: (document.getElementById('adult-gender') as HTMLInputElement).value,
       native_country: (document.getElementById('adult-country') as HTMLInputElement).value
     };
-    await performPrediction('http://localhost:8000/api/v1/adult/predict', payload, 'adult');
+    await performPrediction(`${API_BASE_URL}/api/v1/adult/predict`, payload, 'adult');
   });
 
   // DECISION PATH FLOW TRAIL GENERATION (Option 1)
