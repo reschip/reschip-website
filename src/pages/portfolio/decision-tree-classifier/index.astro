@@ -3,8 +3,8 @@ import Layout from '../../../layouts/Layout.astro';
 ---
 
 <Layout
-  title="Decision Tree Classifier Demo"
-  description="Live inference console for evaluating Wine Quality, Breast Cancer, and Adult Income models on a local FastAPI backend."
+  title="E2E Decision Tree API: Multi-Dataset Inference"
+  description="An end-to-end machine learning system deploying decision tree classifiers on Wine Quality, Breast Cancer, and Adult Income datasets via a FastAPI backend hosted on DigitalOcean."
   showCanvas={false}
 >
   <div class="demo-container">
@@ -21,9 +21,9 @@ import Layout from '../../../layouts/Layout.astro';
 
     <!-- Header -->
     <header class="demo-header">
-      <h1>Decision Tree Classifier Sandbox</h1>
+      <h1>E2E Decision Tree API: Multi-Dataset Inference</h1>
       <p class="demo-subtitle">
-        An interactive machine learning demonstration showcasing decision tree classifiers trained on real-world datasets. This web sandbox connects directly to a Python FastAPI backend to execute real-time model inferences, trace logical decision paths, and visualize class probability distributions.
+        An end-to-end machine learning system deploying Scikit-Learn decision tree classifiers trained on Wine Quality, Breast Cancer, and Adult Income datasets. The inference API is built with Python FastAPI and deployed on DigitalOcean, providing real-time classification, decision path traversal, and structured JSON response payloads.
       </p>
     </header>
 
@@ -42,7 +42,7 @@ import Layout from '../../../layouts/Layout.astro';
           <div class="model-selector-pills">
             <button type="button" class="model-pill active" data-model="wine">Wine Quality</button>
             <button type="button" class="model-pill" data-model="breast">Breast Cancer</button>
-            <button type="button" class="model-pill" data-model="adult">Adult Census</button>
+            <button type="button" class="model-pill" data-model="adult">Adult Income</button>
           </div>
         </div>
 
@@ -343,7 +343,7 @@ import Layout from '../../../layouts/Layout.astro';
             <button type="submit" class="shadcn-btn-primary mt-6 w-full py-3">Evaluate Cancer Diagnostic Classifier</button>
           </form>
 
-          <!-- 3. ADULT CENSUS INCOME MODEL FORM -->
+          <!-- 3. ADULT INCOME MODEL FORM -->
           <form id="api-form-adult" class="api-inference-form hidden">
 
 
@@ -473,8 +473,12 @@ import Layout from '../../../layouts/Layout.astro';
                     <input type="range" id="adult-loss" min="0" max="4356" step="50" value="0" class="premium-slider" />
                   </div>
                   <div class="form-group">
-                    <label class="block font-semibold text-xs mb-1">Native Country</label>
-                    <input type="text" id="adult-country" value="United-States" class="shadcn-input" />
+                    <label class="block font-semibold text-xs mb-2">Native Country</label>
+                    <div class="pill-group" id="adult-country-group">
+                      <button type="button" class="pill-btn active" data-value="United-States">United-States</button>
+                      <button type="button" class="pill-btn" data-value="Other">Other</button>
+                    </div>
+                    <input type="hidden" id="adult-country" value="United-States" />
                   </div>
                 </div>
               </div>
@@ -671,6 +675,7 @@ import Layout from '../../../layouts/Layout.astro';
     setupGroup('wine-kind-group', 'wine-kind');
     setupGroup('adult-workclass-group', 'adult-workclass');
     setupGroup('adult-gender-group', 'adult-gender');
+    setupGroup('adult-country-group', 'adult-country');
   };
   initPillSelectors();
 
