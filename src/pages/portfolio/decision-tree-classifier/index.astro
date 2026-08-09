@@ -29,6 +29,23 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8000';
       </p>
     </header>
 
+    <!-- Backend Availability Notice Banner -->
+    <div class="backend-notice-banner">
+      <div class="notice-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div class="notice-content">
+        <h4 class="notice-title">Backend Service Unavailable</h4>
+        <p class="notice-text">
+          The live backend services are currently unavailable. The FastAPI inference server was previously hosted on DigitalOcean thanks to the <strong>GitHub Student Developer Pack</strong>. Since DigitalOcean is no longer part of the Student Pack benefits, hosting alternatives are actively being explored to bring the API back online.
+        </p>
+      </div>
+    </div>
+
     <!-- Workspace Layout: Focused 2-Column Console -->
     <div class="workspace-layout">
 
@@ -567,9 +584,11 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8000';
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
-                <h4 class="font-bold text-sm" id="error-title-text">Inference Connection Failed</h4>
+                <h4 class="font-bold text-sm" id="error-title-text">Inference Backend Offline</h4>
               </div>
-              <p class="text-xs text-var-ink-2 max-w-[320px] mx-auto text-center" id="error-desc-text">Could not establish connection with FastAPI backend at http://localhost:8000. Verify that your local service is running.</p>
+              <p class="text-xs text-var-ink-2 max-w-[340px] mx-auto text-center" id="error-desc-text">
+                The live backend inference service is currently offline. Hosting previously enabled by DigitalOcean via the GitHub Student Pack is inactive, and alternatives are currently being sought.
+              </p>
             </div>
 
           </div>
@@ -1261,7 +1280,7 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8000';
   }
 
   /* Title block */
-  .demo-header { margin-bottom: 2.5rem; }
+  .demo-header { margin-bottom: 1.5rem; }
   .demo-header h1 {
     font-family: 'Outfit', sans-serif;
     font-size: clamp(2rem, 4.5vw, 2.75rem);
@@ -1275,6 +1294,50 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8000';
     color: var(--ink-2);
     line-height: 1.7;
     max-width: 780px;
+  }
+
+  /* Backend Availability Notice Banner */
+  .backend-notice-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--peach) 45%, transparent);
+    background: color-mix(in srgb, var(--peach) 8%, #fff);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--peach) 10%, transparent);
+  }
+  .notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--peach) 20%, transparent);
+    color: var(--peach);
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .notice-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .notice-content {
+    flex: 1;
+  }
+  .notice-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+  }
+  .notice-text {
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    line-height: 1.55;
   }
 
   /* Workspace Grid Layout */
