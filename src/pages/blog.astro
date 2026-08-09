@@ -16,12 +16,26 @@ const folderColors: Record<string, { text: string; border: string; bg: string }>
 const folderLabels: Record<string, string> = {
   dev: 'Dev', labs: 'Labs', personal: 'Personal', 'ai-week': 'AI',
 };
+
+const blogJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "Blog — Andrés Cruz Chipol",
+  "description": "Personal notes, essays, and reflections by Andrés Cruz Chipol on life, technology, artificial intelligence, and software engineering.",
+  "url": "https://www.andreschipol.com/blog",
+  "author": {
+    "@type": "Person",
+    "name": "Andrés Cruz Chipol",
+    "url": "https://www.andreschipol.com"
+  }
+});
 ---
 
 <Layout
   title="Blog — Personal Notes & Reflections"
-  description="Personal notes, thoughts, and reflections by Andrés Cruz Chipol."
+  description="Personal notes, essays, and reflections by Andrés Cruz Chipol on life, technology, artificial intelligence, and software engineering."
   showCanvas={false}
+  jsonLd={blogJsonLd}
 >
   <div class="blog-shell">
 

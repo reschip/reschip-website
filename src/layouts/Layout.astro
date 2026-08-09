@@ -18,7 +18,7 @@ export interface Props {
 const {
   title,
   description = "Portfolio and blog of Andrés Cruz Chipol, passionate about artificial intelligence, data science, and software development.",
-  image = "/profile.webp",
+  image = "/og-image.png",
   showCanvas = true,
   article,
   jsonLd,
@@ -46,7 +46,6 @@ const ogType = article ? 'article' : 'website';
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{`${title} | ${siteName}`}</title>
   <meta name="description" content={description} />
-  <meta name="keywords" content="Artificial Intelligence, Data Science, Machine Learning, Python, Portfolio, Andres Chipol" />
   <meta name="author" content={article?.author ?? "Andrés Cruz Chipol"} />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href={canonicalURL} />

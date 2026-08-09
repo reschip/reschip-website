@@ -8,9 +8,10 @@ export interface Props {
   author: string;
   readingTime?: string;
   folder?: string;
+  image?: string;
 }
 
-const { title, description, pubDate, author, readingTime, folder } = Astro.props;
+const { title, description, pubDate, author, readingTime, folder, image } = Astro.props;
 
 const formattedDate = pubDate.toLocaleDateString('en-US', {
   timeZone: 'UTC',
@@ -27,12 +28,17 @@ const folderLabels: Record<string, string> = {
 };
 const folderLabel = folder ? (folderLabels[folder] ?? folder) : null;
 
+const articleImageUrl = image
+  ? new URL(image, Astro.site ?? Astro.url).href
+  : new URL('/og-image.png', Astro.site ?? Astro.url).href;
+
 // JSON-LD for Article structured data
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": title,
   "description": description ?? "",
+  "image": [articleImageUrl],
   "author": {
     "@type": "Person",
     "name": author,
@@ -54,6 +60,7 @@ const jsonLd = JSON.stringify({
 <Layout
   title={title}
   description={description}
+  image={image ?? '/og-image.png'}
   showCanvas={false}
   article={{ publishedTime: pubDate.toISOString(), author }}
   jsonLd={jsonLd}
