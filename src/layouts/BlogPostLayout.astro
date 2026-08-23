@@ -1,5 +1,6 @@
 ---
 import Layout from './Layout.astro';
+import GiscusComments from '../components/GiscusComments.astro';
 
 export interface NavPost {
   title: string;
@@ -222,6 +223,9 @@ const jsonLd = JSON.stringify({
         </a>
       </div>
     </section>
+
+    <!-- Comments & Discussion (Giscus) -->
+    <GiscusComments />
 
     <!-- Smart Post Navigation (Next / Prev) -->
     {(prevPost || nextPost) && (
