@@ -1,0 +1,62 @@
+/*! Giscus Gruvbox Dark Theme - andreschipol.com */
+main {
+  --color-prettylights-syntax-comment: #928374;
+  --color-prettylights-syntax-constant: #d3869b;
+  --color-prettylights-syntax-entity: #b8bb26;
+  --color-prettylights-syntax-storage-modifier-import: #ebdbb2;
+  --color-prettylights-syntax-entity-tag: #8ec07c;
+  --color-prettylights-syntax-keyword: #fb4934;
+  --color-prettylights-syntax-string: #b8bb26;
+  --color-prettylights-syntax-variable: #fabd2f;
+  --color-prettylights-syntax-string-regexp: #8ec07c;
+  --color-prettylights-syntax-markup-heading: #b8bb26;
+  --color-prettylights-syntax-markup-italic: #ebdbb2;
+  --color-prettylights-syntax-markup-bold: #ebdbb2;
+  --color-prettylights-syntax-markup-deleted-text: #fb4934;
+  --color-prettylights-syntax-markup-deleted-bg: #cc241d;
+  --color-prettylights-syntax-markup-inserted-text: #b8bb26;
+  --color-prettylights-syntax-markup-inserted-bg: #98971a;
+  
+  --color-btn-text: #ebdbb2;
+  --color-btn-bg: #3c3836;
+  --color-btn-border: #504945;
+  --color-btn-hover-bg: #504945;
+  --color-btn-hover-border: #665c54;
+  --color-btn-active-bg: #665c54;
+  --color-btn-selected-bg: #504945;
+  --color-btn-primary-text: #282828;
+  --color-btn-primary-bg: #b8bb26;
+  --color-btn-primary-hover-bg: #98971a;
+  
+  --color-fg-default: #ebdbb2;
+  --color-fg-muted: #a89984;
+  --color-fg-subtle: #7c6f64;
+  
+  --color-canvas-default: #282828;
+  --color-canvas-overlay: #3c3836;
+  --color-canvas-inset: #1d2021;
+  --color-canvas-subtle: #32302f;
+  
+  --color-border-default: #3c3836;
+  --color-border-muted: #32302f;
+  --color-neutral-muted: rgba(146, 131, 116, 0.2);
+  
+  --color-accent-fg: #8ec07c;
+  --color-accent-emphasis: #8ec07c;
+  --color-attention-fg: #fe8019;
+  --color-attention-muted: rgba(254, 128, 25, 0.15);
+  --color-attention-subtle: #32302f;
+  --color-danger-fg: #fb4934;
+}
+
+/* Hide all "– powered by giscus" text and footer links */
+.gsc-footer,
+.gsc-comments-count-separator,
+a[href*="giscus.app"],
+.gsc-homepage-bg {
+  display: none !important;
+}
+
+.gsc-comments {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}

@@ -22,7 +22,7 @@ const {
   emitMetadata = "1",
   inputPosition = "bottom",
   theme = "gruvbox",
-  lang = "es",
+  lang = "en",
 } = Astro.props;
 
 const isConfigured = Boolean(repo && repoId && category && categoryId);
@@ -38,12 +38,9 @@ const isConfigured = Boolean(repo && repoId && category && categoryId);
       </div>
       <div>
         <h3 class="giscus-title">Discussion & Comments</h3>
-        <p class="giscus-sub">Share thoughts, questions, or feedback via GitHub Discussions.</p>
+        <p class="giscus-sub">Share thoughts, questions, or feedback below.</p>
       </div>
     </div>
-    <a href="https://giscus.app" target="_blank" rel="noopener noreferrer" class="giscus-badge" title="Powered by Giscus and GitHub Discussions" data-hover>
-      Powered by Giscus
-    </a>
   </div>
 
   <div class="giscus-container">
@@ -91,8 +88,6 @@ const isConfigured = Boolean(repo && repoId && category && categoryId);
 <style>
   .giscus-wrapper {
     margin-top: 3.5rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--rule);
     font-family: 'Inter', sans-serif;
   }
 
@@ -101,7 +96,7 @@ const isConfigured = Boolean(repo && repoId && category && categoryId);
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     flex-wrap: wrap;
   }
 
@@ -144,33 +139,9 @@ const isConfigured = Boolean(repo && repoId && category && categoryId);
     margin: 0;
   }
 
-  .giscus-badge {
-    font-size: .68rem;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--dust);
-    text-decoration: none;
-    padding: .35rem .75rem;
-    border: 1px solid var(--rule);
-    border-radius: 99px;
-    background: #fff;
-    transition: all .2s ease;
-  }
-
-  .giscus-badge:hover {
-    color: var(--sage);
-    border-color: var(--sage-lt);
-    background: var(--cream);
-  }
-
   .giscus-container {
-    min-height: 150px;
-    background: #fff;
-    border: 1px solid var(--rule);
-    border-radius: 14px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    min-height: 100px;
+    width: 100%;
   }
 
   /* Setup Notice */
