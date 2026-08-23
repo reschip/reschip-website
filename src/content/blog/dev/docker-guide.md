@@ -1,201 +1,252 @@
 ---
-title: "An Introduction to Docker"
+title: "An Introduction to Docker for Machine Learning"
 slug: "docker"
-description: "Learn how to use Docker and Docker Compose to containerize your projects, with a focus on Machine Learning workflows."
+description: "A practical guide to containerizing Machine Learning workflows with Docker and Docker Compose — from CUDA setup and PyTorch base images to shared memory optimization."
 pubDate: "2026-04-28"
 draft: false
 readingTime: "10 min"
-author: "Andres Chipol"
+author: "Andres Cruz Chipol"
 folder: "dev"
 ---
 
 ## What is Docker?
 
-Docker is a platform that lets you **package**, **distribute**, and **run** applications inside lightweight, portable **containers**. Think of a container as a sealed box that carries your app and _every single dependency it needs_ (libraries, runtime, environment variables) so it runs identically no matter where it's opened.
+Docker is an open-source platform that enables you to **package**, **distribute**, and **run** applications inside lightweight, isolated environments called **containers**. A container packages your code alongside all its dependencies — system libraries, Python runtimes, CUDA drivers, and configuration files — ensuring deterministic behavior regardless of the host environment.
 
-> The key difference between a Docker container and a virtual machine is that containers share the host OS kernel, making them dramatically lighter and faster to spin up. A VM boots an entire OS; a container starts in milliseconds.
+> **Key Distinction:** Unlike traditional Virtual Machines (VMs) that virtualize entire hardware stacks and boot independent guest operating systems, Docker containers share the host operating system kernel. This makes them orders of magnitude lighter, faster to initialize (milliseconds vs. minutes), and significantly more memory-efficient.
 
-This matters especially in **Machine Learning**: a model trained on Python 3.10 + CUDA 11.8 + a pinned version of PyTorch will behave exactly the same on your laptop, a colleague's workstation, or a cloud GPU instance,  no more "it works on my machine."
+```
++-----------------------------------+     +-----------------------------------+
+|            Docker Container       |     |          Virtual Machine          |
+|  +-----------------------------+  |     |  +-----------------------------+  |
+|  | App + Python + CUDA Deps    |  |     |  | App + Python + CUDA Deps    |  |
+|  +-----------------------------+  |     |  +-----------------------------+  |
+|  | Shared Host OS Kernel       |  |     |  | Guest OS (Full Kernel)      |  |
+|  +-----------------------------+  |     |  +-----------------------------+  |
+|  | Host Hardware (GPU / CPU)   |  |     |  | Hypervisor + Host OS        |  |
++-----------------------------------+     +-----------------------------------+
+```
+
+In **Machine Learning**, containerization is indispensable. A model trained on `Python 3.10` with `CUDA 12.1` and specific pinned versions of `torch` and `transformers` will execute identically on your local workstation, an on-prem GPU cluster, or a cloud instance.
 
 ---
 
-## Core concepts
+## Core Concepts
 
-Before running any commands, it helps to understand three building blocks:
+Before building containers, it helps to understand four foundational building blocks:
 
 | Concept | Description |
 |---|---|
-| **Image** | A read-only blueprint (filesystem snapshot + metadata). Built once, run many times. |
-| **Container** | A running (or stopped) instance of an image. Isolated, ephemeral by default. |
-| **Registry** | A remote store for images. [Docker Hub](https://hub.docker.com) is the public default and you can also self-host or use cloud registries. |
+| **Image** | A read-only, layered template that defines the filesystem, runtime, and libraries of an environment. Built once, shared everywhere. |
+| **Container** | A runnable, isolated instance instantiated from an image. Ephemeral by default. |
+| **Volume** | A persistent storage mechanism mapped from the host to the container. Used for datasets, checkpoints, and logs. |
+| **Registry** | A remote repository for storing and versioning images (e.g., [Docker Hub](https://hub.docker.com), GitHub Container Registry, AWS ECR). |
 
 ---
 
-## Running your first container
+## Running Your First Container
 
-Assuming Docker is alreadys:
+Assuming Docker is already installed and running on your system, you can verify your installation:
 
 ```bash
-# Pull and run the official hello-world image
+# Pull and run the official hello-world verification image
 docker run hello-world
 ```
 
-A more practical example, Nginx:
+For a more practical service example using Nginx:
 
 ```bash
-# Run Nginx in the background (-d), mapping host port 8080 to container port 80
-docker run -d -p 8080:80 --name my-site nginx
+# Run Nginx in detached mode (-d), mapping host port 8080 to container port 80
+docker run -d -p 8080:80 --name web-server nginx
 ```
 
-Open `http://localhost:8080` and you'll see the Nginx welcome page. Now explore a few essential commands:
+Navigate to `http://localhost:8080` in your browser to confirm the server is live. Essential container management commands include:
 
 ```bash
-# List running containers
+# List active containers
 docker ps
 
-# List ALL containers (including stopped)
+# List all containers (including stopped ones)
 docker ps -a
 
-# Stream live logs
-docker logs -f my-site
+# Stream live container logs
+docker logs -f web-server
 
-# Open an interactive shell inside the container
-docker exec -it my-site bash
+# Open an interactive Bash shell inside a running container
+docker exec -it web-server bash
 
-# Stop and remove the container
-docker stop my-site && docker rm my-site
+# Gracefully stop and delete the container
+docker stop web-server && docker rm web-server
 ```
 
 ---
 
-## Writing a Dockerfile
+## Writing an Optimized Dockerfile for Python ML
 
-A `Dockerfile` is the recipe for building a custom image. Every line creates a new **layer**  Docker caches layers intelligently, so only changed layers are rebuilt.
+A `Dockerfile` is a text document containing instructions to assemble an image. Docker builds images as a series of **cached layers**. Ordering instructions from least frequently changed to most frequently changed drastically accelerates build times.
 
-Here's a minimal example for a Python ML project:
+Here is a standard, production-ready `Dockerfile` for a Python ML workload:
 
 ```dockerfile
-# --- Stage: base image ---
+# 1. Use an official lightweight Python runtime
 FROM python:3.11-slim
 
-# Set a working directory inside the container
+# 2. Set environment variables to prevent Python from writing .pyc files and buffer stdout
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# 3. Establish working directory
 WORKDIR /app
 
-# Copy dependency list first (maximizes cache reuse)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# 4. Install system dependencies if required (e.g., git, curl, build tools)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy the rest of the source code
+# 5. Copy requirements FIRST to leverage Docker layer caching
+COPY requirements.txt .
+
+# 6. Install Python packages without caching wheels inside the image
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# 7. Copy source code (changes frequently)
 COPY . .
 
-# Expose a port (documentation only — actual binding happens at runtime)
+# 8. Expose documentation port
 EXPOSE 8000
 
-# Default command when the container starts
+# 9. Default command
 CMD ["python", "train.py"]
 ```
 
-> **Tip:** Put `COPY requirements.txt` and `RUN pip install` *before* `COPY . .` so that Docker reuses the cached layer on every rebuild unless dependencies change.
+> **Pro Tip (Layer Caching):** Always copy `requirements.txt` and run `pip install` *before* copying the application source code (`COPY . .`). This ensures Docker reuses the installed packages layer across builds unless your dependencies explicitly change.
 
-Build and run it:
+Build the image and execute it while mounting a local dataset directory:
 
 ```bash
-# Build the image and tag it
-docker build -t ml-trainer:latest .
+# Build and tag image
+docker build -t ml-pipeline:latest .
 
-# Run interactively, mounting a local data folder into the container
+# Run interactively, mounting local data into the container
 docker run -it --rm \
   -v $(pwd)/data:/app/data \
-  ml-trainer:latest
+  -v $(pwd)/checkpoints:/app/checkpoints \
+  ml-pipeline:latest
 ```
 
-The `-v` flag **mounts a volume**: your local `./data` folder is visible inside the container at `/app/data`. This is the standard way to feed datasets into a container without rebuilding the image.
+The `-v` parameter creates a **bind mount**: changes made in `/app/checkpoints` inside the container immediately persist on your host disk, preventing model loss if the container terminates.
 
 ---
 
-## GPU support for ML workloads
+## GPU Acceleration for Deep Learning
 
-If you need CUDA inside the container, use NVIDIA's official base images:
+When training Deep Learning models with PyTorch or TensorFlow, you need GPU acceleration.
+
+### 1. The Recommended Approach: Official Framework Images
+
+Instead of installing CUDA drivers from scratch on a raw Ubuntu image, use the official **PyTorch** base images. They come with compatible CUDA, cuDNN, and Python runtime binaries pre-configured:
 
 ```dockerfile
-FROM nvidia/cuda:12.4.1-cudnn9-runtime-ubuntu22.04
+# Official PyTorch image with CUDA 12.1 and cuDNN 8 pre-installed
+FROM pytorch/pytorch:2.3.0-cuda12.1-cudnn8-runtime
 
 WORKDIR /app
-RUN apt-get update && apt-get install -y python3 python3-pip && rm -rf /var/lib/apt/lists/*
+
+# Install additional Python dependencies
 COPY requirements.txt .
-RUN pip3 install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
 COPY . .
-CMD ["python3", "train.py"]
+
+CMD ["python", "train.py"]
 ```
 
-And pass `--gpus all` at runtime to expose the host GPUs.
+### 2. The Host Prerequisite: NVIDIA Container Toolkit
 
-> **Important:** To use the `--gpus` flag, your host machine must have the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) installed. This toolkit bridges the gap between Docker and your host's NVIDIA drivers.
+To expose physical GPUs to Docker containers, install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on your host machine. Once installed, pass the `--gpus all` flag at runtime:
 
 ```bash
-docker run --gpus all -it --rm \
-  -v $(pwd)/data:/app/data \
-  ml-trainer:cuda
+# Verify GPU visibility inside the container
+docker run --gpus all --rm pytorch/pytorch:2.3.0-cuda12.1-cudnn8-runtime nvidia-smi
 ```
 
-This means your entire training environment — Python version, CUDA version, framework versions — is reproducible and shareable as a single image tag.
+### 3. Critical ML Gotcha: Shared Memory (`--shm-size`)
+
+When training PyTorch models with multi-process data loading (`DataLoader(..., num_workers > 0)`), worker processes exchange tensors via **shared memory** (`/dev/shm`).
+
+By default, Docker allocates only **64 MB** to shared memory. If your batch size or worker count exceeds this limit, training crashes with a cryptic error:
+
+```
+RuntimeError: DataLoader worker (pid 42) is killed by signal: Bus error.
+```
+
+**The Solution:** Always allocate sufficient shared memory (e.g., `8 GB` or more) when launching training containers:
+
+```bash
+docker run --gpus all --shm-size="8g" -it --rm \
+  -v $(pwd)/data:/app/data \
+  -v $(pwd)/checkpoints:/app/checkpoints \
+  ml-pipeline:gpu
+```
 
 ---
 
-## Docker Compose
+## Multi-Service Systems with Docker Compose
 
-Real projects rarely consist of a single service. A typical ML system might have:
+Modern Machine Learning architectures rarely operate in isolation. A realistic production system often coordinates:
 
-- A **training service** that reads data and writes model artifacts
-- A **serving API** (e.g., FastAPI) that loads the model and exposes predictions
-- A **database** (PostgreSQL, Redis) for experiment metadata or caching
+1. A **Training Worker** that processes datasets and outputs model artifacts to a shared volume.
+2. A **FastAPI Serving API** that loads the trained weights to perform real-time inference.
+3. A **Redis Cache / Queue** to manage request throughput and background job scheduling.
 
-And.. More!
-
-**Docker Compose** lets you define and orchestrate all of these in one `docker-compose.yml` file.
-
-### Example: ML training + serving stack
+**Docker Compose** orchestrates all these components through a declarative `docker-compose.yml` file:
 
 ```yaml
-# docker-compose.yml
 services:
 
-  # ── Training job ────────────────────────────────────────
+  # ── Training Service (GPU accelerated) ────────────────────────
   trainer:
     build:
       context: .
       dockerfile: Dockerfile.train
+    shm_size: '8gb'
     volumes:
-      - ./data:/app/data          # mount dataset
-      - ./artifacts:/app/artifacts  # persist model outputs
+      - ./data:/app/data:ro           # Read-only dataset mount
+      - ./checkpoints:/app/checkpoints # Persist trained weights
     environment:
-      EPOCHS: "50"
-      LEARNING_RATE: "0.001"
+      EPOCHS: "100"
+      BATCH_SIZE: "64"
+      LEARNING_RATE: "1e-4"
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: 1
+              count: all
               capabilities: [gpu]
 
-  # ── Prediction API ───────────────────────────────────────
-  api:
+  # ── Model Serving API (FastAPI) ──────────────────────────────
+  inference-api:
     build:
       context: .
       dockerfile: Dockerfile.serve
     ports:
       - "8000:8000"
     volumes:
-      - ./artifacts:/app/artifacts  # read trained model
-    depends_on:
-      - redis
+      - ./checkpoints:/app/checkpoints:ro
     environment:
-      REDIS_URL: redis://redis:6379
+      MODEL_PATH: "/app/checkpoints/best_model.pt"
+      REDIS_HOST: "redis-cache"
+    depends_on:
+      - redis-cache
+    restart: unless-stopped
 
-  # ── Cache / message broker ───────────────────────────────
-  redis:
+  # ── In-Memory Cache & Message Broker ─────────────────────────
+  redis-cache:
     image: redis:7-alpine
+    ports:
+      - "6379:6379"
     volumes:
       - redis_data:/data
 
@@ -203,56 +254,49 @@ volumes:
   redis_data:
 ```
 
-The `depends_on` key ensures `api` only starts after `redis` is up. Services communicate over a shared **internal network** created by Compose, notice how `api` refers to `redis` by its service name, not by an IP address.
-
-### Essential Compose commands
+### Essential Docker Compose Workflow
 
 ```bash
 # Build images and start all services in the background
 docker compose up -d --build
 
-# Follow logs from a specific service
-docker compose logs -f api
+# Monitor live logs for the API service
+docker compose logs -f inference-api
 
-# Scale a service to multiple replicas
-docker compose up -d --scale api=3
-
-# Run a one-off command in a service (e.g., run evaluation script)
+# Execute an ad-hoc evaluation script inside the trainer environment
 docker compose run --rm trainer python evaluate.py
 
-# Stop and remove containers (volumes are kept by default)
+# Gracefully shut down containers while keeping persistent volumes intact
 docker compose down
 
-# Stop AND remove named volumes (careful: deletes persisted data)
+# Shut down containers AND remove named data volumes
 docker compose down -v
 ```
 
 ---
 
-## Essential commands reference
+## Cheat Sheet: Essential Docker Commands
 
-| Command | Description |
+| Command | Purpose |
 |---|---|
-| `docker ps` | List running containers |
-| `docker ps -a` | List all containers (including stopped) |
-| `docker images` | List locally available images |
-| `docker stop <id>` | Gracefully stop a container |
-| `docker rm <id>` | Remove a stopped container |
-| `docker rmi <id>` | Remove a local image |
-| `docker exec -it <id> bash` | Open an interactive shell inside a container |
-| `docker logs -f <id>` | Stream container logs |
-| `docker volume ls` | List all volumes |
-| `docker system prune` | Remove all unused containers, images, and networks |
+| `docker build -t <name>:<tag> .` | Build an image from a Dockerfile in the current directory |
+| `docker run -d --name <name> <img>` | Run a container in detached (background) mode |
+| `docker run --gpus all --shm-size="8g"` | Launch a container with GPU access and 8GB shared memory |
+| `docker ps` | List all running containers |
+| `docker ps -a` | List all containers including stopped ones |
+| `docker logs -f <container_id>` | Stream real-time standard output and error logs |
+| `docker exec -it <container_id> bash` | Attach an interactive shell inside a running container |
+| `docker stop <container_id>` | Send SIGTERM followed by SIGKILL to stop a container |
+| `docker system prune -a --volumes` | Clean up all unused images, stopped containers, and dangling volumes |
 
 ---
 
-## Why this matters for Machine Learning
+## Summary & Best Practices
 
-Containerizing ML projects solves some of the field's most common pain points:
+Adopting containerization in your AI workflows eliminates environmental entropy. To maximize reliability:
 
-- **Reproducibility** :Pin exact library versions; share the image, not a list of `pip install` commands.
-- **Onboarding** : A new team member runs `docker compose up` and has a full working environment in minutes.
-- **Experiment isolation** : Run multiple experiments with different hyperparameter sets simultaneously, each in its own container, without dependency conflicts.
-- **Deployment parity** : The same image you trained with is the one you deploy. No surprises from environment mismatches between development and production.
-
-This is the end, for now. It's necessary that the first blog post is about this topic, because it will be used as a basis for future blog posts.
+1. **Leverage Framework Images:** Use `pytorch/pytorch` or `tensorflow/tensorflow` base images to avoid CUDA/cuDNN mismatch headaches.
+2. **Optimize Layer Caching:** Separate dependency installation (`requirements.txt`) from application code copies.
+3. **Decouple Data & Artifacts:** Never bake datasets or multi-gigabyte model weights into image layers; always use volumes or cloud object storage (S3/GCS).
+4. **Configure Shared Memory:** Set `--shm-size` whenever using multi-worker data loaders in PyTorch.
+5. **Orchestrate with Compose:** Define multi-service pipelines (training, inference, caching, tracking) in reproducible declarative configuration files.
