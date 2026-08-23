@@ -1,6 +1,13 @@
 ---
 import Layout from './Layout.astro';
 
+export interface NavPost {
+  title: string;
+  slug: string;
+  folder?: string;
+  readingTime?: string;
+}
+
 export interface Props {
   title: string;
   description?: string;
@@ -9,9 +16,21 @@ export interface Props {
   readingTime?: string;
   folder?: string;
   image?: string;
+  prevPost?: NavPost | null;
+  nextPost?: NavPost | null;
 }
 
-const { title, description, pubDate, author, readingTime, folder, image } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  author,
+  readingTime,
+  folder,
+  image,
+  prevPost,
+  nextPost,
+} = Astro.props;
 
 const formattedDate = pubDate.toLocaleDateString('en-US', {
   timeZone: 'UTC',
@@ -27,32 +46,68 @@ const folderLabels: Record<string, string> = {
   'ai-week': 'AI',
 };
 const folderLabel = folder ? (folderLabels[folder] ?? folder) : null;
+const sectionName = folderLabel ?? 'Technology';
+
+// Contextual hashtags for X
+const folderHashtags: Record<string, string> = {
+  dev: 'SoftwareEngineering,DevOps,Tech',
+  labs: 'AIResearch,MachineLearning,DataScience',
+  personal: 'Engineering,TechJourney,Reflections',
+  'ai-week': 'ArtificialIntelligence,DeepLearning,MachineLearning',
+};
+const shareHashtags = folder ? (folderHashtags[folder] ?? 'AI,Tech') : 'AI,Technology';
 
 const articleImageUrl = image
   ? new URL(image, Astro.site ?? Astro.url).href
-  : new URL('/og-image.png', Astro.site ?? Astro.url).href;
+  : new URL('/og-image.png', Astro.site ?? 'https://www.andreschipol.com').href;
 
-// JSON-LD for Article structured data
+const canonicalUrlString = new URL(Astro.url.pathname, Astro.site ?? 'https://www.andreschipol.com').href;
+
+// Share URLs optimized for metadata crawlers
+const twitterShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(canonicalUrlString)}&via=reschip&hashtags=${encodeURIComponent(shareHashtags)}`;
+const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalUrlString)}`;
+
+// Enhanced JSON-LD for TechArticle structured data
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
-  "@type": "Article",
+  "@type": "TechArticle",
   "headline": title,
   "description": description ?? "",
-  "image": [articleImageUrl],
+  "image": [
+    {
+      "@type": "ImageObject",
+      "url": articleImageUrl,
+      "width": 1200,
+      "height": 630
+    }
+  ],
   "author": {
     "@type": "Person",
     "name": author,
-    "url": "https://www.andreschipol.com"
+    "url": "https://www.andreschipol.com",
+    "sameAs": [
+      "https://x.com/reschip",
+      "https://www.linkedin.com/in/andreschipol/",
+      "https://github.com/reschip",
+      "https://huggingface.co/reschip"
+    ]
   },
   "publisher": {
     "@type": "Person",
     "name": "Andrés Cruz Chipol",
-    "url": "https://www.andreschipol.com"
+    "url": "https://www.andreschipol.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.andreschipol.com/profile.webp"
+    }
   },
   "datePublished": pubDate.toISOString(),
+  "dateModified": pubDate.toISOString(),
+  "articleSection": sectionName,
+  "inLanguage": "en-US",
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": `https://www.andreschipol.com/posts/${Astro.url.pathname.split('/').filter(Boolean).pop() ?? ''}`
+    "@id": canonicalUrlString
   }
 });
 ---
@@ -62,16 +117,40 @@ const jsonLd = JSON.stringify({
   description={description}
   image={image ?? '/og-image.png'}
   showCanvas={false}
-  article={{ publishedTime: pubDate.toISOString(), author }}
+  article={{
+    publishedTime: pubDate.toISOString(),
+    modifiedTime: pubDate.toISOString(),
+    author,
+    section: sectionName,
+    tags: folderLabel ? [folderLabel, 'AI', 'Technology'] : ['AI', 'Technology'],
+  }}
   jsonLd={jsonLd}
 >
+  <!-- Reading Progress Bar -->
+  <div id="reading-progress" class="reading-progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notify" class="toast-notification" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="toast-icon">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toast-msg">Link copied to clipboard!</span>
+  </div>
+
+  <!-- Scroll to Top Button -->
+  <button type="button" id="scroll-to-top" class="scroll-top-btn" title="Back to top" aria-label="Back to top" data-hover>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
   <div class="post-shell">
 
     <!-- Breadcrumb -->
-    <nav class="post-nav">
-      <a href="/" class="bc-link">andreschipol.com</a>
+    <nav class="post-nav" aria-label="Breadcrumb">
+      <a href="/" class="bc-link" data-hover>andreschipol.com</a>
       <span class="bc-sep">/</span>
-      <a href="/blog" class="bc-link">Blog</a>
+      <a href="/blog" class="bc-link" data-hover>Blog</a>
     </nav>
 
     <!-- Header -->
@@ -100,15 +179,283 @@ const jsonLd = JSON.stringify({
       <slot />
     </article>
 
+    <!-- Quick Actions & Share Bar -->
+    <section class="post-actions-card" aria-label="Share this post">
+      <div class="actions-left">
+        <span class="actions-prompt">Share this article:</span>
+      </div>
+      <div class="actions-buttons">
+        <button type="button" class="action-btn" id="btn-copy-link" title="Copy article link" data-hover>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-icon">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="btn-text">Copy link</span>
+        </button>
+
+        <a
+          href={twitterShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="action-btn"
+          title="Share on X (Twitter)"
+          data-hover
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" class="action-icon">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <span class="btn-text">X</span>
+        </a>
+
+        <a
+          href={linkedInShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="action-btn"
+          title="Share on LinkedIn"
+          data-hover
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" class="action-icon">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28m1.4 9.74v-8.37H5.06v8.37h2.8z"/>
+          </svg>
+          <span class="btn-text">LinkedIn</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Smart Post Navigation (Next / Prev) -->
+    {(prevPost || nextPost) && (
+      <nav class="smart-post-nav" aria-label="Posts navigation">
+        {prevPost ? (
+          <a href={`/posts/${prevPost.slug}`} class="nav-card nav-card--prev" data-hover>
+            <span class="nav-card__direction">← Previous Post</span>
+            <h4 class="nav-card__title">{prevPost.title}</h4>
+            {prevPost.readingTime && <span class="nav-card__meta">{prevPost.readingTime} read</span>}
+          </a>
+        ) : (
+          <div class="nav-card nav-card--empty">
+            <span class="nav-card__direction">← Previous Post</span>
+            <span class="nav-card__empty-text">This is the first published post</span>
+          </div>
+        )}
+
+        {nextPost ? (
+          <a href={`/posts/${nextPost.slug}`} class="nav-card nav-card--next" data-hover>
+            <span class="nav-card__direction">Next Post →</span>
+            <h4 class="nav-card__title">{nextPost.title}</h4>
+            {nextPost.readingTime && <span class="nav-card__meta">{nextPost.readingTime} read</span>}
+          </a>
+        ) : (
+          <div class="nav-card nav-card--empty">
+            <span class="nav-card__direction">Next Post →</span>
+            <span class="nav-card__empty-text">You're reading the latest post</span>
+          </div>
+        )}
+      </nav>
+    )}
+
     <!-- Footer -->
     <footer class="post-footer">
-      <a href="/blog" class="back-link">← Back to Blog</a>
+      <a href="/blog" class="back-link" data-hover>← Back to Blog</a>
     </footer>
 
   </div>
 </Layout>
 
+<script>
+  // ── 1. Reading Progress Bar & Scroll-To-Top ──────────────────
+  const progressBar = document.getElementById('reading-progress');
+  const scrollTopBtn = document.getElementById('scroll-to-top');
+
+  const updateScrollProgress = () => {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+    if (progressBar) {
+      progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+      progressBar.setAttribute('aria-valuenow', Math.round(progress).toString());
+    }
+
+    if (scrollTopBtn) {
+      if (scrollTop > 350) {
+        scrollTopBtn.classList.add('visible');
+      } else {
+        scrollTopBtn.classList.remove('visible');
+      }
+    }
+  };
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  scrollTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ── 2. Toast Notifications & Copy Link ──────────────────────
+  const toast = document.getElementById('toast-notify');
+  const toastMsg = document.getElementById('toast-msg');
+  let toastTimer: number | undefined;
+
+  const triggerToast = (msg: string) => {
+    if (!toast || !toastMsg) return;
+    toastMsg.textContent = msg;
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.classList.remove('visible');
+    }, 2400);
+  };
+
+  const copyLinkBtn = document.getElementById('btn-copy-link');
+  copyLinkBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      triggerToast('Link copied to clipboard!');
+    } catch (e) {
+      triggerToast('Failed to copy link');
+    }
+  });
+
+  // ── 3. Copy Code Buttons on Shiki Blocks ────────────────────
+  const preElements = document.querySelectorAll<HTMLPreElement>('.post-prose pre');
+  preElements.forEach((pre) => {
+    // Avoid double buttons
+    if (pre.querySelector('.copy-code-btn')) return;
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'copy-code-btn';
+    copyBtn.type = 'button';
+    copyBtn.setAttribute('aria-label', 'Copy code to clipboard');
+    copyBtn.innerHTML = `
+      <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+      <span class="copy-label">Copy</span>
+    `;
+
+    copyBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const codeElement = pre.querySelector('code');
+      const textToCopy = codeElement ? codeElement.innerText : pre.innerText;
+
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        copyBtn.classList.add('copied');
+        copyBtn.innerHTML = `
+          <svg class="copy-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span class="copy-label">Copied!</span>
+        `;
+        setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          copyBtn.innerHTML = `
+            <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="copy-label">Copy</span>
+          `;
+        }, 2000);
+      } catch (err) {
+        console.error('Copy error:', err);
+      }
+    });
+
+    pre.appendChild(copyBtn);
+  });
+</script>
+
 <style>
+  /* ─── Reading Progress Bar ──────────────────────── */
+  .reading-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--sage) 0%, var(--sage-lt) 50%, var(--rose) 100%);
+    z-index: 10000;
+    transition: width 0.08s ease-out;
+    pointer-events: none;
+  }
+
+  /* ─── Toast Notification ────────────────────────── */
+  .toast-notification {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--cream);
+    padding: .65rem 1.25rem;
+    border-radius: 99px;
+    font-size: .8rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 9999;
+  }
+  .toast-notification.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .toast-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--sage-lt);
+  }
+
+  /* ─── Scroll to Top Button ──────────────────────── */
+  .scroll-top-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    opacity: 0;
+    transform: translateY(15px);
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s cubic-bezier(0.16, 1, 0.3, 1), border-color .2s, color .2s, background .2s;
+    z-index: 900;
+  }
+  .scroll-top-btn.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .scroll-top-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform .2s ease;
+  }
+  .scroll-top-btn:hover {
+    border-color: var(--sage);
+    color: var(--sage);
+    background: var(--cream);
+  }
+  .scroll-top-btn:hover svg {
+    transform: translateY(-2px);
+  }
+
   /* ─── Shell ─────────────────────────────────────── */
   .post-shell {
     max-width: 860px;
@@ -292,6 +639,48 @@ const jsonLd = JSON.stringify({
     border-radius: 0;
   }
 
+  /* Copy Code Button */
+  .post-prose :global(.copy-code-btn) {
+    position: absolute;
+    top: .65rem;
+    right: .65rem;
+    background: rgba(40, 40, 40, 0.85);
+    backdrop-filter: blur(4px);
+    border: 1px solid #504945;
+    border-radius: 6px;
+    color: #a89984;
+    padding: .3rem .6rem;
+    font-size: .7rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    cursor: pointer;
+    transition: all .2s ease;
+    opacity: 0.75;
+  }
+  .post-prose :global(pre:hover .copy-code-btn) {
+    opacity: 1;
+  }
+  .post-prose :global(.copy-code-btn:hover) {
+    background: #3c3836;
+    color: #ebdbb2;
+    border-color: #665c54;
+  }
+  .post-prose :global(.copy-code-btn.copied) {
+    background: color-mix(in srgb, var(--sage) 25%, #282828);
+    border-color: var(--sage);
+    color: #b8bb26;
+  }
+  .post-prose :global(.copy-icon) {
+    width: 13px;
+    height: 13px;
+  }
+  .post-prose :global(.check-icon) {
+    stroke: #b8bb26;
+  }
+
   /* Images */
   .post-prose :global(img) {
     border-radius: 10px;
@@ -343,9 +732,118 @@ const jsonLd = JSON.stringify({
     border: 1px solid var(--rule);
   }
 
+  /* ─── Share & Actions Card ──────────────────────── */
+  .post-actions-card {
+    margin-top: 3.5rem;
+    padding: 1.25rem 1.5rem;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02);
+  }
+  .actions-prompt {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    letter-spacing: .01em;
+  }
+  .actions-buttons {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    padding: .4rem .75rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .action-btn:hover {
+    border-color: var(--sage);
+    color: var(--sage);
+    background: #fff;
+    transform: translateY(-1px);
+  }
+  .action-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* ─── Smart Post Navigation ─────────────────────── */
+  .smart-post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .nav-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    transition: all .2s ease;
+  }
+  .nav-card:hover {
+    border-color: var(--sage-lt);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    transform: translateY(-2px);
+  }
+  .nav-card--next {
+    text-align: right;
+  }
+  .nav-card__direction {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+  .nav-card__title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+    margin: 0;
+  }
+  .nav-card__meta {
+    font-size: .7rem;
+    color: var(--dust);
+  }
+  .nav-card--empty {
+    background: var(--cream-2);
+    border: 1px dashed var(--rule);
+    opacity: .6;
+  }
+  .nav-card__empty-text {
+    font-size: .75rem;
+    color: var(--dust);
+    font-style: italic;
+  }
+
   /* ─── Post footer ────────────────────────────────── */
   .post-footer {
-    margin-top: 4rem;
+    margin-top: 3rem;
     padding-top: 2rem;
     border-top: 1px solid var(--rule);
   }
@@ -360,9 +858,25 @@ const jsonLd = JSON.stringify({
   .back-link:hover { opacity: .65; }
 
   /* ─── Responsive ─────────────────────────────────── */
-  @media (max-width: 600px) {
+  @media (max-width: 650px) {
     .post-shell { padding: 2rem 1.25rem 5rem; }
     .post-title { font-size: 1.75rem; }
     .post-prose :global(pre) { border-radius: 8px; padding: 1rem; }
+    .post-actions-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .smart-post-nav {
+      grid-template-columns: 1fr;
+    }
+    .nav-card--next {
+      text-align: left;
+    }
+    .scroll-top-btn {
+      bottom: 1.25rem;
+      right: 1.25rem;
+      width: 38px;
+      height: 38px;
+    }
   }
 </style>
