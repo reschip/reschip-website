@@ -18,8 +18,11 @@ const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
 
 const featuredProjects = (await getCollection('portfolio'))
   .filter(project => project.data.featured)
-  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99))
-  .slice(0, 4);
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+
+const sideProjects = (await getCollection('portfolio'))
+  .filter(project => !project.data.featured)
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 
 const folderColors: Record<string, string> = {
   dev:       'var(--sky)',
@@ -33,15 +36,15 @@ const folderLabels: Record<string, string> = {
 ---
 
 <Layout
-  title="Andres Chipol — AI Engineer & MSc Computer Science"
-  description="Portfolio and blog of Andrés Cruz Chipol, AI Engineer and MSc student at Cinvestav. Specializing in Machine Learning, LLMs, MLOps, and intelligent systems."
+  title="Andres Chipol — Machine Learning Engineer & MSc Computer Science"
+  description="Machine Learning Engineer with experience across the ML lifecycle, from data analysis and model development to training, evaluation, deployment, inference, and production systems."
   jsonLd={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Andrés Cruz Chipol",
     "url": "https://www.andreschipol.com",
-    "jobTitle": "AI Engineer",
-    "description": "AI Engineer and MSc Student in Computer Science specializing in Machine Learning, LLMs, MLOps, and intelligent systems.",
+    "jobTitle": "Machine Learning Engineer",
+    "description": "Machine Learning Engineer with experience across the ML lifecycle, from data analysis and model development to training, evaluation, deployment, inference, and production systems.",
     "alumniOf": [
       {
         "@type": "EducationalOrganization",
@@ -55,14 +58,23 @@ const folderLabels: Record<string, string> = {
       }
     ],
     "knowsAbout": [
-      "Artificial Intelligence",
       "Machine Learning",
-      "Large Language Models",
+      "Deep Learning",
       "MLOps",
-      "Data Science",
+      "ML Systems",
+      "Applied Machine Learning Research",
+      "Computer Vision",
+      "Model Training & Evaluation",
+      "Model Deployment",
+      "Model Serving",
+      "Speech ML",
+      "Large Language Models",
       "Python",
       "PyTorch",
-      "FastAPI"
+      "TensorFlow",
+      "FastAPI",
+      "Docker",
+      "Linux"
     ],
     "sameAs": [
       "https://www.linkedin.com/in/andreschipol/",
@@ -81,7 +93,7 @@ const folderLabels: Record<string, string> = {
     <div class="hero__panel">
       <Image class="hero__avatar" src={profileImage} alt="Andrés Cruz Chipol" loading="eager" decoding="async" />
 
-      <p class="hero__eyebrow">AI Engineer · Applied AI Research · MSc Computer Science</p>
+      <p class="hero__eyebrow">Machine Learning Engineer · Deep Learning · Applied ML Research</p>
 
       <h1 class="hero__name">
         Andres<br/>
@@ -89,10 +101,10 @@ const folderLabels: Record<string, string> = {
       </h1>
 
       <p class="hero__bio">
-        Building intelligent systems where theory meets production — from classical ML
-        to LLMs, agents, and MLOps pipelines. Currently pursuing a Master's in Computer
-        Science at Cinvestav, exploring advanced AI research.
+        Building machine learning systems from data and model development to training, evaluation, deployment, and production inference.
       </p>
+
+      <p class="hero__msc">MSc in Computer Science</p>
 
       <div class="hero__links">
         <a href="#portfolio-section" class="hero__blog-link" id="hero-portfolio-link">
@@ -162,145 +174,158 @@ const folderLabels: Record<string, string> = {
       <div class="about-grid">
         <div class="about-bar"></div>
         <div class="about-body">
-          <p>I was born in Mexico, in a developing city where the river whispers stories to the sun and oil sleeps beneath cacao trees that dream of rain.</p>
-          <p>I traveled where the sea murmurs winds from the Isthmus and ships dance to the rhythm of the sandunga.</p>
-          <p>I learned where domes touch the sky amid the scents of talavera and mole, and time walks through alleyways filled with history.</p>
+          <p>Machine Learning Engineer and Computer Scientist focused on Machine Learning, Deep Learning, and ML Systems. My experience spans the entire ML lifecycle — from exploratory data analysis, preprocessing, and feature engineering to model training, evaluation, optimization, deployment, and production inference.</p>
+          <p>I develop and deploy models across classical ML (gradient boosting, random forests), unsupervised learning (clustering, dimensionality reduction), and deep learning (speech technologies, ASR/TTS), working with Python, PyTorch, TensorFlow, Keras, Scikit-learn, and Hugging Face. I build reliable pipelines and inference services using MLflow, Weights &amp; Biases, Docker, FastAPI, and Linux, with hands-on experience in high-throughput model serving via vLLM and Ollama, as well as LLM-powered applications and agents.</p>
+          <p>Currently pursuing an MSc in Computer Science at Cinvestav with a focus on Artificial Intelligence, my work centers on Applied ML Research, Deep Learning, and ML Systems engineering — bridging research methodologies with reliable, scalable, and efficient production environments.</p>
         </div>
       </div>
     </section>
 
-    <!-- EDUCATION -->
-    <section class="section section--edu reveal">
-      <h2 class="section-kicker">Education</h2>
-
-      <div class="edu-list">
-
-        <!-- MSc — current -->
-        <div class="edu-item">
-          <div class="edu-badge edu-badge--msc">MSc</div>
-          <div class="edu-body">
-            <h3 class="edu-degree">Master of Science in Computer Science</h3>
-            <span class="edu-field">Artificial Intelligence</span>
-            <span class="edu-school">Centro de Investigación y de Estudios Avanzados del IPN — Cinvestav</span>
-          </div>
-          <div class="edu-meta">
-            <span class="edu-years">2025 – 2027</span>
-            <span class="edu-status edu-status--active">In Progress</span>
-          </div>
-        </div>
-
-        <!-- BSc — completed -->
-        <div class="edu-item">
-          <div class="edu-badge edu-badge--bsc">BSc</div>
-          <div class="edu-body">
-            <h3 class="edu-degree">Bachelor in Computer Science</h3>
-            <span class="edu-field">Computational Science</span>
-            <span class="edu-school">Benemérita Universidad Autónoma de Puebla — BUAP</span>
-          </div>
-          <div class="edu-meta">
-            <span class="edu-years">2018 – 2023</span>
-            <span class="edu-status edu-status--done">Completed</span>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- WORK EXPERIENCE — CI pipeline style -->
-    <section class="section section--pipeline reveal">
+    <!-- WORK EXPERIENCE — CI pipeline style with technical rigor -->
+    <section class="section section--pipeline reveal" id="experience-section">
       <h2 class="section-kicker">Work Experience</h2>
 
       <!-- Pipeline header -->
       <div class="pipeline-header" aria-hidden="true">
-        <span class="ph-label">job</span>
-        <span class="ph-label ph-label--role">role</span>
+        <span class="ph-label">status</span>
+        <span class="ph-label ph-label--role">role &amp; organization</span>
         <span class="ph-label ph-label--dur">duration</span>
-        <span class="ph-label ph-label--status">status</span>
       </div>
 
       <div class="pipeline-list">
 
-        <!-- 12 months = longest = 100% -->
-        <div class="pipe-job" data-hover>
-          <div class="pipe-left">
-            <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-            <Image class="pipe-logo" src={layer7Logo} alt="Layer7" />
-          </div>
-          <div class="pipe-body">
-            <h3 class="pipe-role">Artificial Intelligence Analyst</h3>
-            <span class="pipe-company">Layer7</span>
-          </div>
-          <div class="pipe-right">
-            <div class="pipe-bar-wrap">
-              <div class="pipe-bar" style="--fill:100%"></div>
+        <!-- 1. LAYER7.MX -->
+        <div class="pipe-card" data-hover>
+          <div class="pipe-header">
+            <div class="pipe-left">
+              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
+              <Image class="pipe-logo" src={layer7Logo} alt="Layer7" />
+              <div class="pipe-body">
+                <div class="pipe-title-row">
+                  <h3 class="pipe-role">Artificial Intelligence Analyst</h3>
+                </div>
+                <span class="pipe-company">Layer7</span>
+              </div>
             </div>
-            <span class="pipe-range">Aug 2024 – Sep 2025 · 14 mo</span>
+            <div class="pipe-right">
+              <div class="pipe-bar-wrap">
+                <div class="pipe-bar" style="--fill:100%"></div>
+              </div>
+              <span class="pipe-range">Aug 2024 – Sep 2025 · 14 mo</span>
+            </div>
           </div>
+          <ul class="pipe-bullets">
+            <li>Developed and evaluated classical machine learning models using algorithms including Random Forest and XGBoost for real-world applications.</li>
+            <li>Performed exploratory data analysis (EDA), feature analysis, preprocessing, visualization, and data preparation for machine learning workflows.</li>
+            <li>Applied dimensionality reduction techniques, including PCA, t-SNE, and UMAP, for feature analysis, visualization, and representation exploration.</li>
+            <li>Applied unsupervised learning and clustering techniques, including DBSCAN, HDBSCAN, and hierarchical clustering, for customer segmentation and behavioral analysis.</li>
+            <li>Built and maintained MLOps pipelines for model training, experiment tracking, evaluation, and deployment using MLflow, Weights &amp; Biases, Docker, FastAPI, and cloud infrastructure.</li>
+            <li>Trained and fine-tuned deep learning and speech models using PyTorch and Hugging Face, including ASR and TTS models such as Whisper, WhisperX, PiperTTS, CosyVoice, and Bark.</li>
+            <li>Evaluated and optimized trained models for deployment and inference in production-oriented environments.</li>
+            <li>Deployed and served LLMs and ML models on Linux-based servers using vLLM and Ollama, supporting staging and production environments.</li>
+            <li>Developed ML inference services using Python, FastAPI, REST APIs, and WebSockets for real-time applications.</li>
+            <li>Developed LLM-powered applications and intelligent agents using LangChain and LangGraph.</li>
+          </ul>
         </div>
 
-        <!-- 5 months = 42% -->
-        <div class="pipe-job" data-hover>
-          <div class="pipe-left">
-            <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-            <Image class="pipe-logo" src={hospitalAngeles} alt="Hospital Ángeles" />
-          </div>
-          <div class="pipe-body">
-            <h3 class="pipe-role">Data Scientist Internship</h3>
-            <span class="pipe-company">Hospital Ángeles</span>
-          </div>
-          <div class="pipe-right">
-            <div class="pipe-bar-wrap">
-              <div class="pipe-bar" style="--fill:43%"></div>
+        <!-- 2. HOSPITAL ÁNGELES PUEBLA -->
+        <div class="pipe-card" data-hover>
+          <div class="pipe-header">
+            <div class="pipe-left">
+              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
+              <Image class="pipe-logo" src={hospitalAngeles} alt="Hospital Ángeles" />
+              <div class="pipe-body">
+                <div class="pipe-title-row">
+                  <h3 class="pipe-role">Data Scientist</h3>
+                </div>
+                <span class="pipe-company">Hospital Ángeles</span>
+              </div>
             </div>
-            <span class="pipe-range">Nov 2022 – Apr 2023 · 6 mo</span>
+            <div class="pipe-right">
+              <div class="pipe-bar-wrap">
+                <div class="pipe-bar" style="--fill:43%"></div>
+              </div>
+              <span class="pipe-range">Nov 2022 – Apr 2023 · 6 mo</span>
+            </div>
           </div>
+          <ul class="pipe-bullets">
+            <li>Developed and evaluated classical machine learning and deep learning models for early detection and patient referral in oncology.</li>
+            <li>Built ML workflows for data preprocessing, model development, evaluation, and inference using Python, TensorFlow, Keras, Scikit-learn, Pandas, and NumPy.</li>
+            <li>Optimized the ML inference pipeline, reducing processing times from minutes to seconds by improving inefficient Python-based data processing and execution workflows.</li>
+            <li>Integrated machine learning models into backend services using JavaScript, Node.js, and Python.</li>
+            <li>Contributed to R&amp;D projects applying machine learning and deep learning to healthcare, translating computational approaches into clinical-oriented applications.</li>
+          </ul>
         </div>
 
-        <!-- 2 months = 17% -->
-        <div class="pipe-job" data-hover>
-          <div class="pipe-left">
-            <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-            <Image class="pipe-logo" src={buapLogo} alt="BUAP" />
-          </div>
-          <div class="pipe-body">
-            <h3 class="pipe-role">Research Stay — Machine Learning</h3>
-            <span class="pipe-company">BUAP · Benemérita Universidad Autónoma de Puebla</span>
-          </div>
-          <div class="pipe-right">
-            <div class="pipe-bar-wrap">
-              <div class="pipe-bar" style="--fill:17%"></div>
+        <!-- 3. BUAP -->
+        <div class="pipe-card" data-hover>
+          <div class="pipe-header">
+            <div class="pipe-left">
+              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
+              <Image class="pipe-logo" src={buapLogo} alt="BUAP" />
+              <div class="pipe-body">
+                <div class="pipe-title-row">
+                  <h3 class="pipe-role">Machine Learning Research Fellow</h3>
+                </div>
+                <span class="pipe-company">BUAP · Benemérita Universidad Autónoma de Puebla</span>
+              </div>
             </div>
-            <span class="pipe-range">Aug 2021 – Oct 2021 · 2 mo</span>
+            <div class="pipe-right">
+              <div class="pipe-bar-wrap">
+                <div class="pipe-bar" style="--fill:17%"></div>
+              </div>
+              <span class="pipe-range">Aug 2021 – Oct 2021 · 2 mo</span>
+            </div>
           </div>
+          <ul class="pipe-bullets">
+            <li>Built data collection and preprocessing pipelines for machine learning research projects.</li>
+            <li>Developed web scraping solutions in PHP to collect datasets from multiple sources.</li>
+            <li>Performed data cleaning, manipulation, and labeling using R and RStudio.</li>
+            <li>Applied machine learning algorithms with Python, Pandas, and Scikit-learn for classification and structured-data analysis.</li>
+            <li>Developed ETL workflows integrating data extraction, preprocessing, and ML-based classification.</li>
+            <li>Contributed to research-oriented machine learning projects, applying computational and data-driven methods to real-world datasets.</li>
+          </ul>
         </div>
 
-        <!-- 2 months = 17% -->
-        <div class="pipe-job" data-hover>
-          <div class="pipe-left">
-            <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-            <Image class="pipe-logo" src={cimatLogo} alt="CIMAT" />
-          </div>
-          <div class="pipe-body">
-            <h3 class="pipe-role">Summer Internship — Data Science</h3>
-            <span class="pipe-company">CIMAT · Centro de Investigación en Matemáticas, A.C.</span>
-          </div>
-          <div class="pipe-right">
-            <div class="pipe-bar-wrap">
-              <div class="pipe-bar" style="--fill:17%"></div>
+        <!-- 4. CIMAT -->
+        <div class="pipe-card" data-hover>
+          <div class="pipe-header">
+            <div class="pipe-left">
+              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
+              <Image class="pipe-logo" src={cimatLogo} alt="CIMAT" />
+              <div class="pipe-body">
+                <div class="pipe-title-row">
+                  <h3 class="pipe-role">Data Science Summer School Participant</h3>
+                </div>
+                <span class="pipe-company">CIMAT · Centro de Investigación en Matemáticas, A.C.</span>
+              </div>
             </div>
-            <span class="pipe-range">Jun 2021 – Aug 2021 · 2 mo</span>
+            <div class="pipe-right">
+              <div class="pipe-bar-wrap">
+                <div class="pipe-bar" style="--fill:17%"></div>
+              </div>
+              <span class="pipe-range">Jun 2021 – Aug 2021 · 2 mo</span>
+            </div>
           </div>
+          <ul class="pipe-bullets">
+            <li>Collected and processed datasets using the Twitter API, developing data extraction and preprocessing workflows.</li>
+            <li>Performed data cleaning, transformation, and exploratory analysis using R and the Tidyverse ecosystem.</li>
+            <li>Developed sentiment analysis workflows for cryptocurrency-related social media data.</li>
+            <li>Applied statistical and machine learning techniques to analyze social media data and extract research-oriented insights.</li>
+            <li>Worked with ETL processes and data pipelines for data-driven research projects.</li>
+            <li>Received research training in data science, machine learning, exploratory data analysis, and information retrieval.</li>
+          </ul>
         </div>
 
       </div>
     </section>
 
-    <!-- PORTFOLIO / FEATURED PROJECTS -->
+    <!-- PORTFOLIO / FEATURED ML PROJECTS -->
     <section class="section section--portfolio reveal" id="portfolio-section">
-      <h2 class="section-kicker">Portfolio</h2>
+      <h2 class="section-kicker">Featured ML Projects</h2>
       <div class="portfolio-section-head">
-        <p class="section-sub">Featured AI models, agentic workflows, and software systems.</p>
-        <a href="/portfolio" class="portfolio-view-all" id="portfolio-view-all">View catalog →</a>
+        <p class="section-sub">Applied machine learning research, production inference systems, and deep learning engineering.</p>
+        <a href="/portfolio" class="portfolio-view-all" id="portfolio-view-all">View full catalog →</a>
       </div>
 
       <div class="portfolio-grid">
@@ -337,7 +362,7 @@ const folderLabels: Record<string, string> = {
                         <polyline points="15 3 21 3 21 9" />
                         <line x1="10" y1="14" x2="21" y2="3" />
                       </svg>
-                      Live
+                      Demo / Model
                     </a>
                   )}
                 </div>
@@ -346,10 +371,27 @@ const folderLabels: Record<string, string> = {
           );
         })}
       </div>
+
+      <!-- Secondary Side Projects preview -->
+      <div class="side-projects-banner">
+        <div class="side-projects-banner__content">
+          <span class="side-badge">Side &amp; Mobile Projects</span>
+          <h3 class="side-title">Minimalist Snake Game (Flutter)</h3>
+          <p class="side-desc">A clean, distraction-free arcade mobile game built in Flutter and published on the Google Play Store.</p>
+        </div>
+        <div class="side-projects-banner__actions">
+          <a href="https://play.google.com/store/apps/details?id=com.vlufire.snakein" target="_blank" rel="noopener noreferrer" class="side-link-btn side-link-btn--primary">
+            Play Store →
+          </a>
+          <a href="/sideprojects" class="side-link-btn">
+            View Side Projects →
+          </a>
+        </div>
+      </div>
     </section>
 
     <!-- TECH STACK — infinite marquee ticker -->
-    <section class="section section--stack reveal">
+    <section class="section section--stack reveal" id="stack-section">
       <h2 class="section-kicker">Stack</h2>
       <p class="section-sub">From model training to production systems.</p>
 
@@ -420,11 +462,11 @@ const folderLabels: Record<string, string> = {
       </div>
     </section>
 
-    <!-- Option B: Latest Posts -->
+    <!-- WRITING / BLOG -->
     <section class="section section--blog reveal" id="latest-posts">
       <h2 class="section-kicker">Writing</h2>
       <div class="blog-section-head">
-        <p class="section-sub">Personal notes, thoughts, and reflections on life, learning, and experiences along the way.</p>
+        <p class="section-sub">Technical writing on Machine Learning, Deep Learning, ML Systems, and software infrastructure.</p>
         <a href="/blog" class="blog-view-all" id="blog-view-all">View all →</a>
       </div>
 
@@ -462,19 +504,86 @@ const folderLabels: Record<string, string> = {
       </ul>
     </section>
 
-    <!-- GITHUB CONTRIBUTIONS -->
-    <section class="section reveal">
-      <h2 class="section-kicker">GitHub Contributions</h2>
-      <p class="section-sub">A year of code, commits, and continuous learning.</p>
+    <!-- GITHUB & FEATURED REPOSITORIES -->
+    <section class="section reveal" id="github-section">
+      <h2 class="section-kicker">GitHub &amp; Open Source</h2>
+      <p class="section-sub">A year of code, commits, and open-source machine learning repositories.</p>
       
-      <div style="margin-top: 2rem;">
+      <div style="margin-top: 1.5rem; margin-bottom: 2rem;">
         <GithubGraph />
+      </div>
+
+      <h3 class="featured-gh-kicker">Featured Repositories</h3>
+      <div class="gh-repos-grid">
+
+        <!-- 1. treedecision -->
+        <a href="https://github.com/reschip/treedecision_e2e_multidataset" target="_blank" rel="noopener noreferrer" class="gh-repo-card">
+          <div class="gh-repo-head">
+            <span class="gh-repo-kind">ML Monorepo</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gh-ext-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </div>
+          <h4 class="gh-repo-title">treedecision_e2e_multidataset</h4>
+          <p class="gh-repo-desc">Production-grade ML monorepo deploying three classification domains via unified FastAPI, Docker Compose, and automated pytest suites.</p>
+          <div class="gh-repo-tags">
+            <span>Python</span><span>FastAPI</span><span>Docker</span><span>Scikit-Learn</span>
+          </div>
+        </a>
+
+        <!-- 2. Qwen3.5-VL-BIRADS -->
+        <a href="https://huggingface.co/reschip/Qwen3.5-VL-BIRADS" target="_blank" rel="noopener noreferrer" class="gh-repo-card">
+          <div class="gh-repo-head">
+            <span class="gh-repo-kind">Vision-Language Research</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gh-ext-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </div>
+          <h4 class="gh-repo-title">reschip/Qwen3.5-VL-BIRADS</h4>
+          <p class="gh-repo-desc">Fine-tuned vision-language model for digital mammography BI-RADS assessment with Unsloth and GGUF quantization (700+ downloads on HF).</p>
+          <div class="gh-repo-tags">
+            <span>PyTorch</span><span>TRL</span><span>VLM</span><span>GGUF</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="section section--edu reveal" id="education-section">
+      <h2 class="section-kicker">Education</h2>
+
+      <div class="edu-list">
+
+        <!-- MSc — current -->
+        <div class="edu-item">
+          <div class="edu-badge edu-badge--msc">MSc</div>
+          <div class="edu-body">
+            <h3 class="edu-degree">Master of Science in Computer Science</h3>
+            <span class="edu-field">Artificial Intelligence</span>
+            <span class="edu-school">Centro de Investigación y de Estudios Avanzados del IPN — Cinvestav</span>
+          </div>
+          <div class="edu-meta">
+            <span class="edu-years">2025 – 2027</span>
+            <span class="edu-status edu-status--active">In Progress</span>
+          </div>
+        </div>
+
+        <!-- BSc — completed -->
+        <div class="edu-item">
+          <div class="edu-badge edu-badge--bsc">BSc</div>
+          <div class="edu-body">
+            <h3 class="edu-degree">Bachelor in Computer Science</h3>
+            <span class="edu-field">Computational Science</span>
+            <span class="edu-school">Benemérita Universidad Autónoma de Puebla — BUAP</span>
+          </div>
+          <div class="edu-meta">
+            <span class="edu-years">2018 – 2023</span>
+            <span class="edu-status edu-status--done">Completed</span>
+          </div>
+        </div>
+
       </div>
     </section>
 
     <!-- CERTIFICATIONS & MEMBERSHIPS — terminal log -->
-
-    <section class="section section--terminal reveal">
+    <section class="section section--terminal reveal" id="credentials-section">
 
       <!-- Fake terminal window title bar -->
       <div class="term-bar">
@@ -567,7 +676,6 @@ const folderLabels: Record<string, string> = {
 
 <style is:global>
 
-
   /* ═══════════════════════════════════════════════════
      HERO
   ═══════════════════════════════════════════════════ */
@@ -625,6 +733,15 @@ const folderLabels: Record<string, string> = {
     color: var(--ink-2);
     max-width: 380px;
     font-weight: 400;
+  }
+
+  .hero__msc {
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-top: -.4rem;
   }
 
   /* Social buttons */
@@ -703,7 +820,6 @@ const folderLabels: Record<string, string> = {
     margin-right: .6rem;
   }
 
-
   /* Right spacer (canvas is fixed) */
   .hero__canvas-spacer { /* purely a layout column placeholder */ }
 
@@ -755,7 +871,12 @@ const folderLabels: Record<string, string> = {
     color: var(--sage);
   }
 
-
+  .hero__links {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
 
   /* ═══════════════════════════════════════════════════
      CONTENT AREA
@@ -768,9 +889,9 @@ const folderLabels: Record<string, string> = {
   }
 
   .section {
-    max-width: 860px;
+    max-width: 900px;
     margin: 0 auto;
-    padding: 4rem 2rem;
+    padding: 4.5rem 2rem;
     border-bottom: 1px solid var(--rule);
   }
 
@@ -783,13 +904,13 @@ const folderLabels: Record<string, string> = {
     letter-spacing: .16em;
     text-transform: uppercase;
     color: var(--ink-2);
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
   }
 
   .section-sub {
     font-size: .9rem;
     color: var(--dust);
-    margin-top: -.75rem;
+    margin-top: -.5rem;
     margin-bottom: 2rem;
     line-height: 1.6;
   }
@@ -822,146 +943,25 @@ const folderLabels: Record<string, string> = {
   }
 
   .about-body p {
-    font-size: 1rem;
+    font-size: 0.98rem;
     line-height: 1.85;
     color: var(--ink-2);
-    margin-bottom: .9rem;
+    margin-bottom: 1rem;
   }
   .about-body p:last-child { margin-bottom: 0; }
 
   /* ═══════════════════════════════════════════════════
-     EDUCATION
+     WORK EXPERIENCE — CI PIPELINE & TECHNICAL RIGOR
   ═══════════════════════════════════════════════════ */
-  .edu-list { display: flex; flex-direction: column; gap: .5rem; }
-
-  .edu-item {
-    display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    padding: .9rem 1rem;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: #fff;
-    transition: border-color .2s, background .2s;
-  }
-
-  .edu-item:hover {
-    border-color: var(--sage-lt);
-    background: #f5fbf8;
-  }
-
-  .edu-badge {
-    flex-shrink: 0;
-    font-size: .6rem;
-    font-weight: 800;
-    letter-spacing: .1em;
-    padding: .3rem .5rem;
-    border-radius: 5px;
-    text-transform: uppercase;
-    min-width: 36px;
-    text-align: center;
-  }
-
-  .edu-badge--msc {
-    background: #e8f0f7;
-    color: var(--sky);
-    border: 1px solid #c5ddef;
-  }
-
-  .edu-badge--bsc {
-    background: #e8f5ef;
-    color: var(--sage);
-    border: 1px solid #c0e0d2;
-  }
-
-  .edu-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: .1rem;
-    min-width: 0;
-  }
-
-  .edu-degree {
-    font-family: 'Outfit', sans-serif;
-    font-size: .95rem;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.25;
-  }
-
-  .edu-field {
-    font-size: .75rem;
-    color: var(--mauve);
-    font-weight: 500;
-  }
-
-  .edu-school {
-    font-size: .7rem;
-    color: var(--dust);
-    margin-top: .1rem;
-  }
-
-  .edu-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: .35rem;
-    flex-shrink: 0;
-  }
-
-  .edu-years {
-    font-size: .68rem;
-    color: var(--peach);
-    font-weight: 600;
-    letter-spacing: .03em;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .edu-status {
-    font-size: .6rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    padding: .2rem .5rem;
-    border-radius: 99px;
-    white-space: nowrap;
-  }
-
-  .edu-status--active {
-    background: #dcf5eb;
-    color: var(--sage);
-    border: 1px solid #b8e8d2;
-    animation: pulse-active 2.5s ease-in-out infinite;
-  }
-
-  .edu-status--done {
-    background: var(--cream-2);
-    color: var(--dust);
-    border: 1px solid var(--rule);
-  }
-
-  @keyframes pulse-active {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: .6; }
-  }
-
-  /* ═══════════════════════════════════════════════════
-     WORK EXPERIENCE — CI PIPELINE
-  ═══════════════════════════════════════════════════ */
-  .section--pipeline { }
-
-  /* Column header */
   .pipeline-header {
     display: grid;
-    grid-template-columns: 80px 1fr 200px 60px;
+    grid-template-columns: 80px 1fr 200px;
     gap: 1rem;
-    padding: .4rem 1rem;
+    padding: .4rem 1.2rem;
     background: var(--cream-2);
     border: 1px solid var(--rule);
     border-radius: 6px;
-    margin-bottom: .5rem;
+    margin-bottom: .85rem;
   }
 
   .ph-label {
@@ -971,42 +971,44 @@ const folderLabels: Record<string, string> = {
     text-transform: uppercase;
     color: var(--dust);
   }
+  .ph-label--dur { text-align: right; }
 
-  .ph-label--role   { }
-  .ph-label--dur    { text-align: right; }
-  .ph-label--status { text-align: center; }
+  .pipeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
 
-  /* Job list */
-  .pipeline-list { display: flex; flex-direction: column; gap: .4rem; }
-
-  .pipe-job {
-    display: grid;
-    grid-template-columns: 80px 1fr 200px;
-    gap: 1rem;
-    align-items: center;
-    padding: .85rem 1rem;
+  .pipe-card {
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--rule);
-    border-radius: 8px;
+    border-radius: 12px;
     background: #fff;
-    cursor: default;
-    transition: border-color .2s, box-shadow .2s, background .2s;
+    padding: 1.25rem 1.4rem;
+    transition: border-color .2s, box-shadow .2s;
+    gap: 1rem;
   }
 
-  .pipe-job:hover {
+  .pipe-card:hover {
     border-color: var(--sage-lt);
-    background: #f5fbf8;
-    box-shadow: 0 2px 12px rgba(95,158,132,.08);
+    box-shadow: 0 4px 20px rgba(95,158,132,.08);
   }
 
-  .pipe-job:hover .pipe-role { color: var(--sage); }
-  .pipe-job:hover .pipe-bar  { opacity: 1; }
+  .pipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
 
-  /* Left: status + logo */
   .pipe-left {
     display: flex;
     align-items: center;
-    gap: .6rem;
-    flex-shrink: 0;
+    gap: .75rem;
+    flex: 1;
+    min-width: 250px;
   }
 
   .pipe-status {
@@ -1028,47 +1030,51 @@ const folderLabels: Record<string, string> = {
   }
 
   .pipe-logo {
-    width: 30px;
-    height: 30px;
-    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
     object-fit: contain;
     border: 1px solid var(--rule);
     background: #fff;
     padding: 2px;
+    flex-shrink: 0;
   }
 
-  /* Body: role + company */
-  .pipe-body { min-width: 0; }
+  .pipe-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pipe-title-row {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    flex-wrap: wrap;
+  }
 
   .pipe-role {
     font-family: 'Outfit', sans-serif;
-    font-size: .95rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color .2s;
     line-height: 1.3;
-    margin-bottom: .15rem;
   }
 
   .pipe-company {
-    font-size: .72rem;
+    font-size: .75rem;
     color: var(--sky);
     font-weight: 500;
     display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-top: .1rem;
   }
 
-  /* Right: bar + range */
   .pipe-right {
     display: flex;
     flex-direction: column;
     gap: .35rem;
     align-items: flex-end;
+    flex-shrink: 0;
+    min-width: 160px;
   }
 
   .pipe-bar-wrap {
@@ -1084,9 +1090,8 @@ const folderLabels: Record<string, string> = {
     width: var(--fill);
     background: var(--sage);
     border-radius: 99px;
-    opacity: .75;
+    opacity: .8;
     transition: opacity .2s;
-    /* animate filling in on load */
     animation: bar-grow .9s cubic-bezier(.25,.46,.45,.94) both;
     animation-delay: .3s;
   }
@@ -1097,91 +1102,40 @@ const folderLabels: Record<string, string> = {
   }
 
   .pipe-range {
-    font-size: .62rem;
+    font-size: .65rem;
     color: var(--dust);
     letter-spacing: .03em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-
-
-  /* ═══════════════════════════════════════════════════
-     SIDE PROJECTS
-  ═══════════════════════════════════════════════════ */
-  .proj-list { display: flex; flex-direction: column; }
-
-  .proj-item {
+  .pipe-bullets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 1.4rem 1rem 1.4rem 0;
-    border-top: 1px solid var(--rule);
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
-    transition: background .2s, padding-right .25s;
+    flex-direction: column;
+    gap: 0.45rem;
+    border-top: 1px dashed var(--rule);
+    padding-top: 0.85rem;
   }
 
-  .proj-item:last-child { border-bottom: 1px solid var(--rule); }
-
-  .proj-item:hover { background: var(--cream-2); }
-  .proj-item:hover .proj-arrow { opacity: 1; transform: translateX(4px); color: var(--sage); }
-  .proj-item:hover .proj-num { color: var(--sage); }
-
-  .proj-num {
-    font-family: 'Outfit', sans-serif;
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--rule);
-    letter-spacing: -0.05em;
-    flex-shrink: 0;
-    min-width: 56px;
-    transition: color .2s;
-  }
-
-  .proj-content { flex: 1; }
-
-  .proj-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: .3rem;
-  }
-
-  .proj-desc {
-    font-size: .85rem;
+  .pipe-bullets li {
+    position: relative;
+    padding-left: 1.2rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
     color: var(--ink-2);
-    line-height: 1.65;
   }
 
-  .proj-arrow {
-    font-size: 1.1rem;
-    color: var(--dust);
-    opacity: 0;
-    transition: opacity .2s, transform .2s, color .2s;
-    flex-shrink: 0;
-  }
-
-  .cta-link {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    margin-top: 1.5rem;
-    font-size: .82rem;
-    font-weight: 600;
+  .pipe-bullets li::before {
+    content: "•";
+    position: absolute;
+    left: 0.25rem;
     color: var(--sage);
-    text-decoration: none;
-    letter-spacing: .02em;
-    transition: gap .2s;
+    font-size: 1.1rem;
+    line-height: 1.3;
   }
-
-  .cta-link svg { width: 14px; height: 14px; transition: transform .2s; }
-  .cta-link:hover { gap: .65rem; }
-  .cta-link:hover svg { transform: translateX(3px); }
-
-
 
   /* ═══════════════════════════════════════════════════
      PORTFOLIO SECTION
@@ -1230,7 +1184,7 @@ const folderLabels: Record<string, string> = {
   .project-card:hover {
     transform: translateY(-4px);
     border-color: var(--sage-lt);
-    box-shadow: 0 8px 24px rgba(95,158,132,.06);
+    box-shadow: 0 8px 24px rgba(95,158,132,.08);
   }
 
   .project-card__image-wrap {
@@ -1329,26 +1283,168 @@ const folderLabels: Record<string, string> = {
     transition: color 0.15s;
   }
 
-  .project-card__link:hover {
-    color: var(--sage);
-  }
+  .project-card__link:hover { color: var(--sage); }
 
   .link-icon {
     width: 14px;
     height: 14px;
   }
 
-  .hero__links {
+  /* Side Projects Banner */
+  .side-projects-banner {
+    margin-top: 2rem;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 1.3rem 1.6rem;
     display: flex;
-    gap: 1.25rem;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .side-badge {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--peach);
+  }
+
+  .side-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0.2rem 0 0.35rem;
+  }
+
+  .side-desc {
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .side-projects-banner__actions {
+    display: flex;
+    gap: 0.75rem;
     align-items: center;
     flex-wrap: wrap;
   }
 
+  .side-link-btn {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    background: var(--cream-2);
+    transition: all .2s;
+    white-space: nowrap;
+  }
 
+  .side-link-btn:hover {
+    border-color: var(--sage);
+    color: var(--sage);
+    background: #fff;
+  }
+
+  .side-link-btn--primary {
+    background: var(--sage);
+    color: #fff;
+    border-color: var(--sage);
+  }
+  .side-link-btn--primary:hover {
+    background: #4e856f;
+    color: #fff;
+    border-color: #4e856f;
+  }
+
+  .section--stack { overflow: hidden; }
+
+  /* Marquee stack ticker */
+  .marquee-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    margin: 0 -2rem;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  }
+
+  .marquee {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .marquee__track {
+    display: flex;
+    gap: .75rem;
+    width: max-content;
+  }
+
+  .marquee__track--left {
+    animation: scroll-left 30s linear infinite;
+  }
+
+  .marquee__track--right {
+    animation: scroll-right 34s linear infinite;
+  }
+
+  .section--stack:hover .marquee__track {
+    animation-play-state: paused;
+  }
+
+  @keyframes scroll-left {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes scroll-right {
+    0%   { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+
+  .tech-pill {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .45rem .85rem;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 100px;
+    white-space: nowrap;
+    cursor: default;
+    transition: border-color .2s, background .2s;
+    flex-shrink: 0;
+  }
+
+  .tech-pill:hover {
+    border-color: var(--sage);
+    background: #f0f7f4;
+  }
+
+  .tech-pill img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .tech-pill span {
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    letter-spacing: .01em;
+  }
 
   /* ═══════════════════════════════════════════════════
-     OPTION B — LATEST POSTS (HOME)
+     WRITING / LATEST POSTS
   ═══════════════════════════════════════════════════ */
   .blog-section-head {
     display: flex;
@@ -1458,7 +1554,6 @@ const folderLabels: Record<string, string> = {
     font-size: .8rem;
     color: var(--rule);
     transition: color .2s, transform .2s;
-    margin-top: 0;
   }
   .home-post-link:hover .home-post-arrow {
     color: var(--sage);
@@ -1466,14 +1561,224 @@ const folderLabels: Record<string, string> = {
   }
 
   /* ═══════════════════════════════════════════════════
-     TERMINAL CERTS
+     FEATURED GITHUB REPOSITORIES
   ═══════════════════════════════════════════════════ */
-  .section--terminal {
-    /* Uses standard .section max-width (860px) and padding */
+  .featured-gh-kicker {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 1.25rem;
   }
 
+  .gh-repos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
 
-  /* Title bar */
+  .gh-repo-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 1.15rem;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+
+  .gh-repo-card:hover {
+    border-color: var(--sage-lt);
+    box-shadow: 0 4px 16px rgba(95,158,132,.08);
+    transform: translateY(-2px);
+  }
+
+  .gh-repo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .gh-repo-kind {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sky);
+  }
+
+  .gh-ext-icon {
+    width: 14px;
+    height: 14px;
+    stroke: var(--dust);
+    transition: stroke .2s;
+  }
+
+  .gh-repo-card:hover .gh-ext-icon {
+    stroke: var(--sage);
+  }
+
+  .gh-repo-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .gh-repo-desc {
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+    margin: 0;
+    flex: 1;
+  }
+
+  .gh-repo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+  }
+
+  .gh-repo-tags span {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--dust);
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    padding: 0.12rem 0.45rem;
+    border-radius: 4px;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     EDUCATION
+  ═══════════════════════════════════════════════════ */
+  .edu-list { display: flex; flex-direction: column; gap: .6rem; }
+
+  .edu-item {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color .2s, background .2s;
+  }
+
+  .edu-item:hover {
+    border-color: var(--sage-lt);
+    background: #f5fbf8;
+  }
+
+  .edu-badge {
+    flex-shrink: 0;
+    font-size: .6rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    padding: .3rem .5rem;
+    border-radius: 5px;
+    text-transform: uppercase;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .edu-badge--msc {
+    background: #e8f0f7;
+    color: var(--sky);
+    border: 1px solid #c5ddef;
+  }
+
+  .edu-badge--bsc {
+    background: #e8f5ef;
+    color: var(--sage);
+    border: 1px solid #c0e0d2;
+  }
+
+  .edu-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 0;
+  }
+
+  .edu-degree {
+    font-family: 'Outfit', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .edu-field {
+    font-size: .75rem;
+    color: var(--mauve);
+    font-weight: 500;
+  }
+
+  .edu-school {
+    font-size: .7rem;
+    color: var(--dust);
+    margin-top: .1rem;
+  }
+
+  .edu-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .35rem;
+    flex-shrink: 0;
+  }
+
+  .edu-years {
+    font-size: .68rem;
+    color: var(--peach);
+    font-weight: 600;
+    letter-spacing: .03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .edu-status {
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .2rem .5rem;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .edu-status--active {
+    background: #dcf5eb;
+    color: var(--sage);
+    border: 1px solid #b8e8d2;
+    animation: pulse-active 2.5s ease-in-out infinite;
+  }
+
+  .edu-status--done {
+    background: var(--cream-2);
+    color: var(--dust);
+    border: 1px solid var(--rule);
+  }
+
+  @keyframes pulse-active {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: .6; }
+  }
+
+  /* ═══════════════════════════════════════════════════
+     TERMINAL CERTS
+  ═══════════════════════════════════════════════════ */
+  .section--terminal { }
+
   .term-bar {
     display: flex;
     align-items: center;
@@ -1500,10 +1805,9 @@ const folderLabels: Record<string, string> = {
     font-family: 'Courier New', monospace;
     color: var(--dust);
     letter-spacing: .04em;
-    margin-right: 36px;   /* optical center compensation */
+    margin-right: 36px;
   }
 
-  /* Body */
   .term-body {
     background: #FDFCFA;
     border: 1px solid var(--rule);
@@ -1515,7 +1819,6 @@ const folderLabels: Record<string, string> = {
     overflow-x: auto;
   }
 
-  /* Prompt line */
   .term-prompt {
     margin-bottom: .35rem;
     white-space: nowrap;
@@ -1528,7 +1831,6 @@ const folderLabels: Record<string, string> = {
   .term-symbol { color: var(--dust); }
   .term-cmd    { color: var(--ink); }
 
-  /* Log lines */
   .log-line {
     display: flex;
     align-items: baseline;
@@ -1541,7 +1843,7 @@ const folderLabels: Record<string, string> = {
   }
 
   .log-line:hover {
-    background: rgba(95, 158, 132, 0.08);  /* sage tint */
+    background: rgba(95, 158, 132, 0.08);
   }
 
   .log-ts {
@@ -1597,11 +1899,8 @@ const folderLabels: Record<string, string> = {
     transition: color .15s;
   }
 
-  .term-link:hover {
-    color: var(--sage);
-  }
+  .term-link:hover { color: var(--sage); }
 
-  /* Cursor line */
   .term-cursor-line {
     margin-top: .2rem;
     color: var(--dust);
@@ -1622,7 +1921,6 @@ const folderLabels: Record<string, string> = {
      RESPONSIVE — TABLET  (≤ 900px)
   ═══════════════════════════════════════════════════ */
   @media (max-width: 900px) {
-    /* Hero: collapse split layout */
     .hero {
       grid-template-columns: 1fr;
     }
@@ -1634,190 +1932,68 @@ const folderLabels: Record<string, string> = {
     }
     .hero__canvas-spacer { display: none; }
 
-    /* Content sections */
-    .section { padding: 3rem 2rem; }
-
-    /* Hero name */
+    .section { padding: 3rem 1.75rem; }
     .hero__name { font-size: clamp(2.4rem, 7vw, 3.5rem); }
 
-    /* Pipeline: hide header, simplify row */
     .pipeline-header { display: none; }
-    .pipe-job {
-      grid-template-columns: 60px 1fr;
-      grid-template-rows: auto auto;
-    }
-    .pipe-right {
-      grid-column: 2;
-      align-items: flex-start;
-    }
 
-    /* Marquee bleed */
-    .marquee-wrap { margin: 0 -2rem; }
+    .gh-repos-grid { grid-template-columns: 1fr; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .marquee-wrap { margin: 0 -1.75rem; }
 
-    /* Terminal */
     .term-body { font-size: .78rem; }
     .log-id { display: none; }
-
-    /* Portfolio */
-    .portfolio-grid { grid-template-columns: 1fr; }
   }
 
   /* ═══════════════════════════════════════════════════
      RESPONSIVE — MOBILE  (≤ 600px)
   ═══════════════════════════════════════════════════ */
   @media (max-width: 600px) {
-    /* Hero */
     .hero__panel {
       padding: 3rem 1.25rem 2.5rem;
     }
-    .hero__name    { font-size: clamp(2rem, 10vw, 3rem); }
-    .hero__bio     { font-size: .88rem; }
+    .hero__name { font-size: clamp(2rem, 10vw, 3rem); }
+    .hero__bio { font-size: .88rem; }
+    .hero__msc { font-size: .75rem; }
     .hero__socials { gap: .5rem; }
-    .social-btn    { width: 34px; height: 34px; }
+    .social-btn { width: 34px; height: 34px; }
 
-    /* Sections */
     .section { padding: 2.5rem 1.25rem; }
     .section-kicker { font-size: .7rem; }
-    .section-sub    { font-size: .88rem; }
+    .section-sub { font-size: .85rem; }
 
-    /* About */
     .about-grid { flex-direction: column; }
-    .about-bar  { width: 100%; height: 2px; min-height: 0; align-self: auto; }
+    .about-bar { width: 100%; height: 2px; min-height: 0; align-self: auto; }
 
-    /* Education */
+    .pipe-card { padding: 1rem; }
+    .pipe-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .pipe-right { align-items: flex-start; width: 100%; }
+
+    .side-projects-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.15rem;
+    }
+
     .edu-item {
       flex-wrap: wrap;
       gap: .75rem;
     }
     .edu-meta { align-items: flex-start; width: 100%; flex-direction: row; gap: .5rem; }
-    .edu-school { font-size: .65rem; }
 
-    /* Pipeline */
-    .pipe-job {
-      grid-template-columns: 1fr;
-      gap: .6rem;
-    }
-    .pipe-left  { flex-direction: row; }
-    .pipe-right { align-items: flex-start; }
-    .pipe-bar-wrap { width: 100%; }
-    .pipe-role  { font-size: .88rem; }
-
-    /* Side projects */
-    .proj-item { flex-direction: column; align-items: flex-start; gap: .75rem; }
-    .proj-num  { font-size: 2.4rem; }
-
-    /* Terminal */
-    .section--terminal { overflow-x: auto; }
     .term-body {
       font-size: .72rem;
       min-width: 500px;
     }
     .term-bar { flex-wrap: wrap; }
+    .section--terminal { overflow-x: auto; }
 
-    /* Marquee: slower on mobile for readability */
     .marquee__track--left  { animation-duration: 22s; }
     .marquee__track--right { animation-duration: 26s; }
     .marquee-wrap { margin: 0 -1.25rem; }
   }
 
-
-  /* ═══════════════════════════════════════════════════
-     MARQUEE STACK
-  ═══════════════════════════════════════════════════ */
-
-  /* Keyframes */
-  @keyframes scroll-left {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  @keyframes scroll-right {
-    0%   { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
-  }
-
-  /* Outer wrapper — clips overflow + edge fades */
-  .section--stack { overflow: hidden; }
-
-  .marquee-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: .75rem;
-    margin: 0 -2rem;                    /* bleed past section padding */
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      black 8%,
-      black 92%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      black 8%,
-      black 92%,
-      transparent 100%
-    );
-  }
-
-  /* Each row */
-  .marquee {
-    overflow: hidden;
-    width: 100%;
-  }
-
-  .marquee__track {
-    display: flex;
-    gap: .75rem;
-    width: max-content;         /* wider than viewport */
-  }
-
-  .marquee__track--left {
-    animation: scroll-left 30s linear infinite;
-  }
-
-  .marquee__track--right {
-    animation: scroll-right 34s linear infinite;
-  }
-
-  /* Pause on hover over the whole section */
-  .section--stack:hover .marquee__track {
-    animation-play-state: paused;
-  }
-
-  /* Individual pill */
-  .tech-pill {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-    padding: .5rem .9rem;
-    background: #fff;
-    border: 1px solid var(--rule);
-    border-radius: 100px;
-    white-space: nowrap;
-    cursor: default;
-    transition: border-color .2s, background .2s;
-    flex-shrink: 0;
-  }
-
-  .tech-pill:hover {
-    border-color: var(--sage);
-    background: #f0f7f4;
-  }
-
-  .tech-pill img {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-    display: block;
-    flex-shrink: 0;
-  }
-
-  .tech-pill span {
-    font-size: .78rem;
-    font-weight: 500;
-    color: var(--ink-2);
-    letter-spacing: .01em;
-  }
 </style>
 
 <script>
@@ -1832,17 +2008,4 @@ const folderLabels: Record<string, string> = {
     { threshold: 0.07, rootMargin: '0px 0px -30px 0px' }
   );
   document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-  window.addEventListener('resize', resize);
-
-  const initAnimation = () => {
-    resize();
-    resetGD();
-    requestAnimationFrame(render);
-  };
-
-  if (typeof requestIdleCallback !== 'undefined') {
-    requestIdleCallback(initAnimation, { timeout: 1500 });
-  } else {
-    setTimeout(initAnimation, 300);
-  }
 </script>

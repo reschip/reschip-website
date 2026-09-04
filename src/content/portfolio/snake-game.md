@@ -1,13 +1,13 @@
 ---
 title: "Minimalist Snake Mobile Game"
 description: "A clean and distraction-free Flutter recreation of the classic arcade game with a modern touch and interactive apples."
-category: "Software Development"
+category: "Side Projects & Software"
 tags: ["Flutter", "Dart", "Android", "Mobile UI"]
 pubDate: "2024-12-20"
 image: "/portfolio/snake-game.webp"
 liveUrl: "https://play.google.com/store/apps/details?id=com.vlufire.snakein"
-featured: true
-order: 1
+featured: false
+order: 5
 ---
 
 A minimalist mobile game developed in Flutter, designed as a modern aesthetic interpretation of the retro Snake game. Released live on the Google Play Store, this project emphasizes intuitive controls, seamless performance, and clean design patterns.

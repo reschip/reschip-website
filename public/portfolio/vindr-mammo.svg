@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14191F"/>
+      <stop offset="100%" stop-color="#1D2630"/>
+    </linearGradient>
+    <linearGradient id="sageGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5F9E84" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#5A8FAD" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="accentGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C4686E" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#5F9E84" stop-opacity="0.1"/>
+    </linearGradient>
+    <pattern id="gridPattern" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#2D3A47" stroke-width="0.75" stroke-opacity="0.4"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  <rect width="800" height="450" fill="url(#gridPattern)"/>
+
+  <!-- Scanning / Diagnostic Reticle -->
+  <circle cx="340" cy="225" r="140" fill="none" stroke="#5F9E84" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.5"/>
+  <circle cx="340" cy="225" r="80" fill="url(#accentGlow)"/>
+  <circle cx="340" cy="225" r="4" fill="#5F9E84"/>
+
+  <!-- Target crosshairs -->
+  <line x1="160" y1="225" x2="520" y2="225" stroke="#5F9E84" stroke-width="1" stroke-opacity="0.25"/>
+  <line x1="340" y1="65" x2="340" y2="385" stroke="#5F9E84" stroke-width="1" stroke-opacity="0.25"/>
+
+  <!-- Bounding Boxes / Lesion Detections -->
+  <rect x="290" y="175" width="95" height="95" rx="6" fill="none" stroke="#C4686E" stroke-width="2"/>
+  <rect x="286" y="152" width="103" height="20" rx="3" fill="#C4686E"/>
+  <text x="292" y="166" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">BI-RADS 4 · 0.94</text>
+
+  <rect x="240" y="120" width="70" height="60" rx="4" fill="none" stroke="#5F9E84" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text x="244" y="112" fill="#5F9E84" font-family="monospace" font-size="10">ROI-01</text>
+
+  <!-- Technical Overlay HUD -->
+  <rect x="530" y="80" width="220" height="290" rx="10" fill="#182029" stroke="#314050" stroke-width="1"/>
+  <text x="555" y="115" fill="#FAF8F5" font-family="sans-serif" font-size="14" font-weight="700">VinDr-Mammo VLM</text>
+  <text x="555" y="135" fill="#5F9E84" font-family="monospace" font-size="11">Qwen3.5-VL-BIRADS</text>
+
+  <line x1="555" y1="150" x2="725" y2="150" stroke="#314050" stroke-width="1"/>
+
+  <text x="555" y="175" fill="#9A9089" font-family="sans-serif" font-size="11">Modality</text>
+  <text x="725" y="175" fill="#FAF8F5" font-family="monospace" font-size="11" text-anchor="end">FFDM · DICOM</text>
+
+  <text x="555" y="205" fill="#9A9089" font-family="sans-serif" font-size="11">Views</text>
+  <text x="725" y="205" fill="#FAF8F5" font-family="monospace" font-size="11" text-anchor="end">CC &amp; MLO Dual-View</text>
+
+  <text x="555" y="235" fill="#9A9089" font-family="sans-serif" font-size="11">Quantization</text>
+  <text x="725" y="235" fill="#5A8FAD" font-family="monospace" font-size="11" text-anchor="end">GGUF · Q4_K_M</text>
+
+  <text x="555" y="265" fill="#9A9089" font-family="sans-serif" font-size="11">Fine-Tuning</text>
+  <text x="725" y="265" fill="#FAF8F5" font-family="monospace" font-size="11" text-anchor="end">Unsloth · TRL</text>
+
+  <rect x="555" y="295" width="170" height="42" rx="6" fill="#1D2A38" stroke="#5F9E84" stroke-width="1"/>
+  <text x="568" y="314" fill="#5F9E84" font-family="monospace" font-size="10" font-weight="700">HF: reschip/Qwen3.5-VL</text>
+  <text x="568" y="327" fill="#9A9089" font-family="monospace" font-size="9">700+ GGUF Downloads</text>
+</svg>

@@ -1,24 +1,24 @@
 ---
-title: "Decision Tree Classifier on Three Datasets"
-description: "An analysis of Decision Tree classification performance across three benchmark datasets (Iris, Wine, and Breast Cancer), exploring pruning, hyperparameter tuning, and decision boundaries."
-category: "AI & Machine Learning"
-tags: ["Python", "Scikit-Learn", "Pandas", "Matplotlib"]
+title: "Production ML Lifecycle & Multi-Dataset Inference Service"
+description: "An end-to-end machine learning system covering dataset preprocessing, model training, cross-validation evaluation, model serialization, containerization with Docker, and real-time inference with FastAPI."
+category: "ML Systems & MLOps"
+tags: ["Python", "FastAPI", "Docker", "Scikit-Learn", "MLOps", "Model Serving", "Pytest"]
 pubDate: "2026-06-30"
 image: "/portfolio/decision-tree-classifier.png"
-githubUrl: "https://github.com/reschip/decision-trees-benchmark"
+githubUrl: "https://github.com/reschip/treedecision_e2e_multidataset"
 liveUrl: "/portfolio/decision-tree-classifier/"
 featured: true
 order: 2
 ---
 
-This project evaluates the performance, interpretability, and boundary decisions of the Decision Tree Classifier algorithm across three distinct benchmark datasets. It explores critical concepts like overfitting, cost-complexity pruning, and feature importance.
+A production-grade machine learning system designed around the complete ML model lifecycle across three diverse benchmark domains (Wine Quality, WDBC Breast Cancer, and UCI Adult Income), unified behind a single containerized FastAPI service.
 
-### Selected Datasets
-1. **Iris Dataset**: A simple 3-class classification problem based on flower measurements.
-2. **Wine Quality Dataset**: Multi-class classification based on chemical features of different wines.
-3. **Breast Cancer Wisconsin Dataset**: High-dimensional binary classification to predict malignant or benign tumors.
+### Full ML Lifecycle Architecture
+1. **Dataset Ingestion & EDA**: Exploratory data analysis, statistical distribution validation, and missing value imputation across structured tabular domains.
+2. **Preprocessing & Feature Engineering**: Standardized scaling, one-hot encoding (OHE), and feature transformation pipelines encapsulated with Scikit-learn.
+3. **Training & Hyperparameter Tuning**: Systematic model training with cost-complexity pruning (`ccp_alpha`), tree depth constraints, and Gini/Entropy comparison.
+4. **Evaluation & Cross-Validation**: Comprehensive performance evaluation using multi-class metrics, confusion matrices, and ROC-AUC curves.
+5. **Model Serialization**: Packaging trained models and preprocessing transformers into portable artifacts ready for deployment.
+6. **Containerized Serving**: High-throughput FastAPI REST API with structured Pydantic schemas, health checks, model metadata endpoints, and automated tests.
+7. **Production Deployment**: Docker and Docker Compose containerization for deterministic builds and zero-dependency cloud hosting.
 
-### Key Insights
-- **Hyperparameter Control**: Investigated the impact of `max_depth`, `min_samples_split`, and `criterion` (Gini vs. Entropy) on training time and generalization.
-- **Cost-Complexity Pruning**: Visualized the alpha path (`ccp_alpha`) to prune deep trees, striking the optimal bias-variance trade-off.
-- **Feature Importance**: Formulated feature importance rankings to understand which attributes contribute most to the classifications.

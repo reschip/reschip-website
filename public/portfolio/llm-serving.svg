@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12161C"/>
+      <stop offset="100%" stop-color="#1B222C"/>
+    </linearGradient>
+    <pattern id="gridSubtle" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#25303D" stroke-width="0.75" stroke-opacity="0.4"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  <rect width="800" height="450" fill="url(#gridSubtle)"/>
+
+  <!-- Server Rack / GPU Engine Node -->
+  <rect x="70" y="70" width="310" height="310" rx="10" fill="#171E27" stroke="#2C3A4A" stroke-width="1.2"/>
+  
+  <rect x="70" y="70" width="310" height="35" rx="10" fill="#1F2834"/>
+  <circle cx="95" cy="87" r="4" fill="#C4686E"/>
+  <circle cx="110" cy="87" r="4" fill="#C4855A"/>
+  <circle cx="125" cy="87" r="4" fill="#5F9E84"/>
+  <text x="145" y="91" fill="#9A9089" font-family="monospace" font-size="11">linux-node-01: vLLM engine</text>
+
+  <!-- Metrics / Stats Inside Engine -->
+  <g transform="translate(95, 130)">
+    <text x="0" y="15" fill="#FAF8F5" font-family="sans-serif" font-size="14" font-weight="700">Inference Core</text>
+    <text x="0" y="32" fill="#5F9E84" font-family="monospace" font-size="11">PagedAttention · Continuous Batching</text>
+
+    <rect x="0" y="50" width="260" height="45" rx="6" fill="#11161F" stroke="#2C3A4A" stroke-width="1"/>
+    <text x="15" y="70" fill="#9A9089" font-family="sans-serif" font-size="11">Engine Throughput</text>
+    <text x="15" y="86" fill="#5F9E84" font-family="monospace" font-size="12" font-weight="700">128+ tokens/sec/req</text>
+
+    <rect x="0" y="105" width="260" height="45" rx="6" fill="#11161F" stroke="#2C3A4A" stroke-width="1"/>
+    <text x="15" y="125" fill="#9A9089" font-family="sans-serif" font-size="11">Memory Allocation</text>
+    <text x="15" y="141" fill="#5A8FAD" font-family="monospace" font-size="12" font-weight="700">KV Cache 92% Utilization</text>
+
+    <rect x="0" y="160" width="260" height="45" rx="6" fill="#11161F" stroke="#2C3A4A" stroke-width="1"/>
+    <text x="15" y="180" fill="#9A9089" font-family="sans-serif" font-size="11">Orchestration</text>
+    <text x="15" y="196" fill="#FAF8F5" font-family="monospace" font-size="12">Docker · Linux Systemd</text>
+  </g>
+
+  <!-- Connectors / High-concurrency Flow -->
+  <path d="M 380 180 C 415 180, 420 160, 440 160" fill="none" stroke="#5F9E84" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M 380 230 C 415 230, 420 250, 440 250" fill="none" stroke="#5A8FAD" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <!-- Serving Layer Card -->
+  <rect x="440" y="70" width="290" height="310" rx="10" fill="#171E27" stroke="#2C3A4A" stroke-width="1.2"/>
+  <text x="465" y="110" fill="#FAF8F5" font-family="sans-serif" font-size="15" font-weight="700">Production Model Serving</text>
+  <text x="465" y="130" fill="#5A8FAD" font-family="monospace" font-size="11">FastAPI · REST &amp; WebSockets</text>
+
+  <line x1="465" y1="148" x2="705" y2="148" stroke="#2C3A4A" stroke-width="1"/>
+
+  <g transform="translate(465, 170)">
+    <text x="0" y="12" fill="#FAF8F5" font-family="sans-serif" font-size="12" font-weight="600">Model Deployment</text>
+    <text x="0" y="28" fill="#9A9089" font-family="sans-serif" font-size="11">vLLM &amp; Ollama local instances</text>
+
+    <text x="0" y="62" fill="#FAF8F5" font-family="sans-serif" font-size="12" font-weight="600">Real-Time Streaming</text>
+    <text x="0" y="78" fill="#9A9089" font-family="sans-serif" font-size="11">SSE &amp; bidirectional WebSockets</text>
+
+    <text x="0" y="112" fill="#FAF8F5" font-family="sans-serif" font-size="12" font-weight="600">Quantization / Formats</text>
+    <text x="0" y="128" fill="#9A9089" font-family="sans-serif" font-size="11">GGUF, AWQ, FP16 execution</text>
+
+    <rect x="0" y="148" width="240" height="30" rx="5" fill="#11161F" stroke="#5F9E84" stroke-width="0.75"/>
+    <text x="10" y="167" fill="#5F9E84" font-family="monospace" font-size="10">Linux Bare-Metal &amp; Cloud GPUs</text>
+  </g>
+</svg>

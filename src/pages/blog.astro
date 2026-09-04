@@ -11,29 +11,32 @@ const folderColors: Record<string, { text: string; border: string; bg: string }>
   labs:      { text: 'var(--mauve)', border: 'color-mix(in srgb, var(--mauve) 30%, transparent)', bg: 'color-mix(in srgb, var(--mauve) 10%, transparent)' },
   personal:  { text: 'var(--peach)', border: 'color-mix(in srgb, var(--peach) 30%, transparent)', bg: 'color-mix(in srgb, var(--peach) 10%, transparent)' },
   'ai-week': { text: 'var(--sage)',  border: 'color-mix(in srgb, var(--sage) 30%, transparent)',  bg: 'color-mix(in srgb, var(--sage) 10%, transparent)' },
+  ml:        { text: 'var(--sage)',  border: 'color-mix(in srgb, var(--sage) 30%, transparent)',  bg: 'color-mix(in srgb, var(--sage) 10%, transparent)' },
+  systems:   { text: 'var(--sky)',   border: 'color-mix(in srgb, var(--sky) 30%, transparent)',   bg: 'color-mix(in srgb, var(--sky) 10%, transparent)' },
 };
 
 const folderLabels: Record<string, string> = {
-  dev: 'Dev', labs: 'Labs', personal: 'Personal', 'ai-week': 'AI',
+  ml: 'ML', systems: 'Systems', dev: 'Dev', labs: 'Labs', personal: 'Personal', 'ai-week': 'AI',
 };
 
 const blogJsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Blog",
-  "name": "Blog — Andrés Cruz Chipol",
-  "description": "Personal notes, essays, and reflections by Andrés Cruz Chipol on life, technology, artificial intelligence, and software engineering.",
+  "name": "Writing & Research — Andrés Cruz Chipol",
+  "description": "Technical writing, research notes, and engineering reflections on Machine Learning, Deep Learning, ML Systems, and software infrastructure by Andrés Cruz Chipol.",
   "url": "https://www.andreschipol.com/blog",
   "author": {
     "@type": "Person",
     "name": "Andrés Cruz Chipol",
-    "url": "https://www.andreschipol.com"
+    "url": "https://www.andreschipol.com",
+    "jobTitle": "Machine Learning Engineer"
   }
 });
 ---
 
 <Layout
-  title="Blog — Personal Notes & Reflections"
-  description="Personal notes, essays, and reflections by Andrés Cruz Chipol on life, technology, artificial intelligence, and software engineering."
+  title="Writing — Machine Learning, Deep Learning & Systems"
+  description="Technical writing, research notes, and engineering reflections on Machine Learning, Deep Learning, ML Systems, and software infrastructure by Andrés Cruz Chipol."
   showCanvas={false}
   jsonLd={blogJsonLd}
 >
@@ -45,8 +48,8 @@ const blogJsonLd = JSON.stringify({
     </nav>
 
     <header class="blog-header">
-      <h1>Blog</h1>
-      <p class="blog-subtitle">Personal notes, thoughts, and reflections on life, learning, and experiences along the way.</p>
+      <h1>Writing & Research</h1>
+      <p class="blog-subtitle">Technical writing, research notes, and engineering reflections on Machine Learning, Deep Learning, ML Systems, and software infrastructure.</p>
     </header>
 
     {allPosts.length === 0 ? (
