@@ -79,58 +79,62 @@ try {
 
 <style>
   .gh-wrapper {
-    background: #fff;
-    border: 1px solid var(--rule);
-    border-radius: 16px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,.03);
-    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
 
   .gh-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
   }
 
   .gh-meta {
     display: flex;
     flex-direction: column;
-    gap: .15rem;
+    gap: 0.3rem;
   }
 
   .gh-total {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 3vw, 2.4rem);
+    font-weight: 900;
     color: var(--ink);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
     line-height: 1;
   }
 
   .gh-label {
-    font-size: .75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 500;
-    color: var(--dust);
+    letter-spacing: 0.04em;
+    color: var(--ink-subtle);
   }
 
   .gh-link {
-    font-size: .8rem;
-    font-weight: 600;
-    color: var(--sage);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ultramarine);
     text-decoration: none;
-    transition: opacity .2s;
+    transition: color 0.2s ease, transform 0.2s ease;
   }
-  .gh-link:hover { opacity: .7; }
 
-  /* Graph container with horizontal scroll for mobile */
+  .gh-link:hover {
+    color: var(--ink);
+    transform: translateX(3px);
+  }
+
   .gh-container {
     overflow-x: auto;
-    padding-bottom: .5rem;
-    /* hide scrollbar */
+    padding-bottom: 0.25rem;
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
@@ -151,27 +155,23 @@ try {
   .gh-day {
     width: 12px;
     height: 12px;
-    border-radius: 3px;
-    background: var(--cream-2); /* fallback */
-    border: 1px solid rgba(0,0,0,0.04);
+    background: var(--paper-tint);
   }
 
-  /* Color mapping based on GitHub quartiles but using our pastel system */
-  /* We use cream-2 for empty, and varying shades of sage/rose for activity */
-  .gh-day--NONE            { background: var(--cream-2); border-color: rgba(0,0,0,0.03); }
-  .gh-day--FIRST_QUARTILE  { background: #D2E4DC; } /* ultra light sage */
-  .gh-day--SECOND_QUARTILE { background: var(--sage-lt); } /* light sage */
-  .gh-day--THIRD_QUARTILE  { background: var(--sage); } /* primary sage */
-  .gh-day--FOURTH_QUARTILE { background: var(--rose); } /* highlight peak days with rose */
+  .gh-day--NONE            { background: var(--paper-tint); }
+  .gh-day--FIRST_QUARTILE  { background: var(--steel); }
+  .gh-day--SECOND_QUARTILE { background: color-mix(in srgb, var(--ultramarine) 68%, var(--steel)); }
+  .gh-day--THIRD_QUARTILE  { background: var(--ultramarine); }
+  .gh-day--FOURTH_QUARTILE { background: var(--ink); }
 
   .gh-footer {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: .5rem;
-    font-size: .65rem;
-    color: var(--dust);
-    margin-top: -.25rem;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-subtle);
   }
 
   .gh-legend {
@@ -187,9 +187,7 @@ try {
         c.scrollLeft = c.scrollWidth;
       });
     };
-    // Run immediately
     scrollToEnd();
-    // And also on load for safety
     window.addEventListener('load', scrollToEnd);
     document.addEventListener('astro:page-load', scrollToEnd);
   })();

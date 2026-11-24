@@ -11,6 +11,8 @@ import cimatLogo from '../assets/images/q-CnogwU_400x400.jpg';
 import langchainLogo from '../assets/images/langchain-color.png';
 import langgraphLogo from '../assets/images/langgraph-color.png';
 import GithubGraph from '../components/GithubGraph.astro';
+import ArtCompositions from '../components/ArtCompositions.astro';
+import GenerativeForms from '../components/GenerativeForms.astro';
 
 const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
@@ -20,24 +22,31 @@ const featuredProjects = (await getCollection('portfolio'))
   .filter(project => project.data.featured)
   .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 
-const sideProjects = (await getCollection('portfolio'))
-  .filter(project => !project.data.featured)
-  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
-
-const folderColors: Record<string, string> = {
-  dev:       'var(--sky)',
-  labs:      'var(--mauve)',
-  personal:  'var(--peach)',
-  'ai-week': 'var(--sage)',
-};
 const folderLabels: Record<string, string> = {
   dev: 'Dev', labs: 'Labs', personal: 'Personal', 'ai-week': 'AI',
 };
+
+type ArtVariant = 'vindr-mammo' | 'decision-tree-classifier' | 'speech-ml' | 'llm-serving' | 'snake-game';
+
+function getArtVariant(id: string): ArtVariant {
+  const clean = id.replace(/\.mdx?$/, '');
+  if (
+    clean === 'vindr-mammo' ||
+    clean === 'decision-tree-classifier' ||
+    clean === 'speech-ml' ||
+    clean === 'llm-serving' ||
+    clean === 'snake-game'
+  ) {
+    return clean;
+  }
+  return 'llm-serving';
+}
 ---
 
 <Layout
   title="Andres Chipol — Machine Learning Engineer & MSc Computer Science"
   description="Machine Learning Engineer with experience across the ML lifecycle, from data analysis and model development to training, evaluation, deployment, inference, and production systems."
+  showCanvas={false}
   jsonLd={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Person",
@@ -86,93 +95,80 @@ const folderLabels: Record<string, string> = {
 >
 
   <!-- ══════════════════════════════════════════════════════════
-       HERO  — split layout: left panel / right = 3D canvas
+       HERO — Asymmetric Editorial Split + Modernist Inline SVG
   ══════════════════════════════════════════════════════════ -->
   <section class="hero">
-    <!-- Left: content panel -->
-    <div class="hero__panel">
-      <Image class="hero__avatar" src={profileImage} alt="Andrés Cruz Chipol" loading="eager" decoding="async" />
+    <div class="hero__inner">
+      <div class="hero__panel">
+        <div class="hero__identity">
+          <Image class="hero__avatar" src={profileImage} alt="Andrés Cruz Chipol" loading="eager" decoding="async" />
+          <p class="hero__eyebrow">Machine Learning Engineer · Deep Learning · Applied ML Research</p>
+        </div>
 
-      <p class="hero__eyebrow">Machine Learning Engineer · Deep Learning · Applied ML Research</p>
+        <h1 class="hero__name">
+          <span class="hero__name-line"><span class="hero__name-word">Andres</span></span>
+          <span class="hero__name-line"><span class="hero__name-word hero__accent">Cruz Chipol</span></span>
+        </h1>
 
-      <h1 class="hero__name">
-        Andres<br/>
-        <span class="hero__accent">Cruz Chipol</span>
-      </h1>
+        <p class="hero__bio">
+          Building machine learning systems from data and model development to training, evaluation, deployment, and production inference.
+        </p>
 
-      <p class="hero__bio">
-        Building machine learning systems from data and model development to training, evaluation, deployment, and production inference.
-      </p>
+        <p class="hero__msc">MSc in Computer Science</p>
 
-      <p class="hero__msc">MSc in Computer Science</p>
+        <div class="hero__links">
+          <a href="#portfolio-section" class="hero__cta hero__cta--primary" id="hero-portfolio-link">
+            <span>Portfolio</span>
+            <span class="hero__cta-arrow" aria-hidden="true">→</span>
+          </a>
 
-      <div class="hero__links">
-        <a href="#portfolio-section" class="hero__blog-link" id="hero-portfolio-link">
-          <span class="hero__blog-pill" style="color:var(--rose);border-color:color-mix(in srgb,var(--rose) 30%,transparent);background:color-mix(in srgb,var(--rose) 10%,transparent)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke:var(--rose)">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-            </svg>
-            Portfolio
-          </span>
-          <span class="hero__blog-arrow" style="color:var(--rose)">→</span>
-        </a>
+          <a href="/blog" class="hero__cta hero__cta--secondary" id="hero-blog-link">
+            <span>Blog</span>
+            <span class="hero__cta-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
 
-        <!-- Option A: Blog quick-access link -->
-        <a href="/blog" class="hero__blog-link" id="hero-blog-link">
-          <span class="hero__blog-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-            </svg>
-            Blog
-          </span>
-          <span class="hero__blog-arrow">→</span>
-        </a>
+        <div class="hero__socials">
+          <a href="https://www.linkedin.com/in/andreschipol/" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
+            <svg viewBox="0 0 448 512" fill="currentColor"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg>
+          </a>
+          <a href="https://github.com/reschip" target="_blank" rel="noopener noreferrer" class="social-btn" title="GitHub">
+            <svg viewBox="0 0 496 512" fill="currentColor"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/></svg>
+          </a>
+          <a href="https://x.com/reschip" target="_blank" rel="noopener noreferrer" class="social-btn" title="X">
+            <svg viewBox="0 0 448 512" fill="currentColor"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm297.1 84L257.3 234.6 379.4 396H283.8L209 298.1 123.3 396H75.8l111-126.9L69.7 116h98l67.7 89.5L313.6 116h47.5zM323.3 367.6L153.4 142.9H125.1L296.9 367.6h26.3z"/></svg>
+          </a>
+          <a href="https://www.kaggle.com/andreschipol" target="_blank" rel="noopener noreferrer" class="social-btn" title="Kaggle">
+            <svg viewBox="0 0 320 512" fill="currentColor"><path d="M304.2 501.5L158.4 320.3 298.2 185c2.6-2.7 1.7-10.5-5.3-10.5h-69.2c-3.5 0-7 1.8-10.5 5.3L80.9 313.5V7.5q0-7.5-7.5-7.5H21.5Q14 0 14 7.5v497q0 7.5 7.5 7.5h51.9q7.5 0 7.5-7.5v-109l30.8-29.3 110.5 140.6c3 3.5 6.5 5.3 10.5 5.3h66.9q5.3 0 6-3z"/></svg>
+          </a>
+          <a href="https://huggingface.co/reschip" target="_blank" rel="noopener noreferrer" class="social-btn" title="Hugging Face">
+            <Image src={hfLogo} alt="HF" />
+          </a>
+          <a href="https://computacion.cs.cinvestav.mx/~andres.cruz/" target="_blank" rel="noopener noreferrer" class="social-btn" title="Cinvestav Academic Profile">
+            <svg viewBox="0 0 640 512" fill="currentColor"><path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.4 19.1L73.3 388c-1.3 5-1.9 10.2-1.9 15.3 0 26.5 16.3 50.8 41.6 62l185 82.2c13.7 6.1 29.3 6.1 43 0l185-82.2c25.4-11.3 41.6-35.6 41.6-62 0-5.1-.6-10.3-1.9-15.3l.1-.3-14.9-57V174.6l64.6-21.5c9.5-3.5 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.8 36.1C336.2 33.4 328.2 32 320 32zM128 408c0-35.3 86-64 192-64s192 28.7 192 64-86 64-192 64-192-28.7-192-64z"/></svg>
+          </a>
+        </div>
       </div>
 
-      <div class="hero__socials">
-        <a href="https://www.linkedin.com/in/andreschipol/" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
-          <svg viewBox="0 0 448 512" fill="currentColor"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg>
-        </a>
-        <a href="https://github.com/reschip" target="_blank" rel="noopener noreferrer" class="social-btn" title="GitHub">
-          <svg viewBox="0 0 496 512" fill="currentColor"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/></svg>
-        </a>
-        <a href="https://x.com/reschip" target="_blank" rel="noopener noreferrer" class="social-btn" title="X">
-          <svg viewBox="0 0 448 512" fill="currentColor"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm297.1 84L257.3 234.6 379.4 396H283.8L209 298.1 123.3 396H75.8l111-126.9L69.7 116h98l67.7 89.5L313.6 116h47.5zM323.3 367.6L153.4 142.9H125.1L296.9 367.6h26.3z"/></svg>
-        </a>
-        <a href="https://www.kaggle.com/andreschipol" target="_blank" rel="noopener noreferrer" class="social-btn" title="Kaggle">
-          <svg viewBox="0 0 320 512" fill="currentColor"><path d="M304.2 501.5L158.4 320.3 298.2 185c2.6-2.7 1.7-10.5-5.3-10.5h-69.2c-3.5 0-7 1.8-10.5 5.3L80.9 313.5V7.5q0-7.5-7.5-7.5H21.5Q14 0 14 7.5v497q0 7.5 7.5 7.5h51.9q7.5 0 7.5-7.5v-109l30.8-29.3 110.5 140.6c3 3.5 6.5 5.3 10.5 5.3h66.9q5.3 0 6-3z"/></svg>
-        </a>
-        <a href="https://huggingface.co/reschip" target="_blank" rel="noopener noreferrer" class="social-btn" title="Hugging Face">
-          <Image src={hfLogo} alt="HF" />
-        </a>
-        <a href="https://computacion.cs.cinvestav.mx/~andres.cruz/" target="_blank" rel="noopener noreferrer" class="social-btn" title="Cinvestav Academic Profile">
-          <svg viewBox="0 0 640 512" fill="currentColor"><path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.4 19.1L73.3 388c-1.3 5-1.9 10.2-1.9 15.3 0 26.5 16.3 50.8 41.6 62l185 82.2c13.7 6.1 29.3 6.1 43 0l185-82.2c25.4-11.3 41.6-35.6 41.6-62 0-5.1-.6-10.3-1.9-15.3l.1-.3-14.9-57V174.6l64.6-21.5c9.5-3.5 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.8 36.1C336.2 33.4 328.2 32 320 32zM128 408c0-35.3 86-64 192-64s192 28.7 192 64-86 64-192 64-192-28.7-192-64z"/></svg>
-        </a>
-      </div>
-
-      <!-- mini legend for the 3D animation -->
-      <div class="viz-legend">
-        <span class="viz-legend__dot viz-legend__dot--trail"></span>
-        <span class="viz-legend__label">Gradient path</span>
-        <span class="viz-legend__dot viz-legend__dot--point"></span>
-        <span class="viz-legend__label">Current point</span>
+      <div class="hero__art">
+        <ArtCompositions variant="hero" idPrefix="home" />
       </div>
     </div>
-
-    <!-- Right: the canvas is placed here by CSS (fixed) — this spacer keeps the flow -->
-    <div class="hero__canvas-spacer" aria-hidden="true"></div>
   </section>
 
   <!-- ══════════════════════════════════════════════════════════
-       CONTENT AREA — solid cream background, full width
+       CONTENT AREA — Editorial Color Bands & Whitespace
   ══════════════════════════════════════════════════════════ -->
   <div class="content-area">
 
     <!-- ABOUT -->
-    <section class="section reveal" id="about-section">
-      <h2 class="section-kicker">About</h2>
-      <div class="about-grid">
-        <div class="about-bar"></div>
+    <section class="band band--paper reveal" id="about-section">
+      <div class="band__inner editorial-split">
+        <div class="editorial-split__lead">
+          <span class="section-index">01</span>
+          <h2 class="section-heading">About</h2>
+          <GenerativeForms variant="superformula" class="about-gen-art" />
+        </div>
         <div class="about-body">
           <p>Machine Learning Engineer and Computer Scientist focused on Machine Learning, Deep Learning, and ML Systems. My experience spans the entire ML lifecycle — from exploratory data analysis, preprocessing, and feature engineering to model training, evaluation, optimization, deployment, and production inference.</p>
           <p>I develop and deploy models across classical ML (gradient boosting, random forests), unsupervised learning (clustering, dimensionality reduction), and deep learning (speech technologies, ASR/TTS), working with Python, PyTorch, TensorFlow, Keras, Scikit-learn, and Hugging Face. I build reliable pipelines and inference services using MLflow, Weights &amp; Biases, Docker, FastAPI, and Linux, with hands-on experience in high-throughput model serving via vLLM and Ollama, as well as LLM-powered applications and agents.</p>
@@ -181,492 +177,486 @@ const folderLabels: Record<string, string> = {
       </div>
     </section>
 
-    <!-- WORK EXPERIENCE — CI pipeline style with technical rigor -->
-    <section class="section section--pipeline reveal" id="experience-section">
-      <h2 class="section-kicker">Work Experience</h2>
-
-      <!-- Pipeline header -->
-      <div class="pipeline-header" aria-hidden="true">
-        <span class="ph-label">status</span>
-        <span class="ph-label ph-label--role">role &amp; organization</span>
-        <span class="ph-label ph-label--dur">duration</span>
-      </div>
-
-      <div class="pipeline-list">
-
-        <!-- 1. LAYER7.MX -->
-        <div class="pipe-card" data-hover>
-          <div class="pipe-header">
-            <div class="pipe-left">
-              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-              <Image class="pipe-logo" src={layer7Logo} alt="Layer7" />
-              <div class="pipe-body">
-                <div class="pipe-title-row">
-                  <h3 class="pipe-role">Artificial Intelligence Analyst</h3>
-                </div>
-                <span class="pipe-company">Layer7</span>
-              </div>
-            </div>
-            <div class="pipe-right">
-              <div class="pipe-bar-wrap">
-                <div class="pipe-bar" style="--fill:100%"></div>
-              </div>
-              <span class="pipe-range">Aug 2024 – Sep 2025 · 14 mo</span>
-            </div>
-          </div>
-          <ul class="pipe-bullets">
-            <li>Developed and evaluated classical machine learning models using algorithms including Random Forest and XGBoost for real-world applications.</li>
-            <li>Performed exploratory data analysis (EDA), feature analysis, preprocessing, visualization, and data preparation for machine learning workflows.</li>
-            <li>Applied dimensionality reduction techniques, including PCA, t-SNE, and UMAP, for feature analysis, visualization, and representation exploration.</li>
-            <li>Applied unsupervised learning and clustering techniques, including DBSCAN, HDBSCAN, and hierarchical clustering, for customer segmentation and behavioral analysis.</li>
-            <li>Built and maintained MLOps pipelines for model training, experiment tracking, evaluation, and deployment using MLflow, Weights &amp; Biases, Docker, FastAPI, and cloud infrastructure.</li>
-            <li>Trained and fine-tuned deep learning and speech models using PyTorch and Hugging Face, including ASR and TTS models such as Whisper, WhisperX, PiperTTS, CosyVoice, and Bark.</li>
-            <li>Evaluated and optimized trained models for deployment and inference in production-oriented environments.</li>
-            <li>Deployed and served LLMs and ML models on Linux-based servers using vLLM and Ollama, supporting staging and production environments.</li>
-            <li>Developed ML inference services using Python, FastAPI, REST APIs, and WebSockets for real-time applications.</li>
-            <li>Developed LLM-powered applications and intelligent agents using LangChain and LangGraph.</li>
-          </ul>
+    <!-- WORK EXPERIENCE -->
+    <section class="band band--steel-tint reveal" id="experience-section">
+      <div class="band__inner">
+        <div class="section-head">
+          <span class="section-index">02</span>
+          <h2 class="section-heading">Work<br />Experience</h2>
         </div>
 
-        <!-- 2. HOSPITAL ÁNGELES PUEBLA -->
-        <div class="pipe-card" data-hover>
-          <div class="pipe-header">
-            <div class="pipe-left">
-              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-              <Image class="pipe-logo" src={hospitalAngeles} alt="Hospital Ángeles" />
-              <div class="pipe-body">
-                <div class="pipe-title-row">
-                  <h3 class="pipe-role">Data Scientist</h3>
-                </div>
-                <span class="pipe-company">Hospital Ángeles</span>
-              </div>
-            </div>
-            <div class="pipe-right">
-              <div class="pipe-bar-wrap">
-                <div class="pipe-bar" style="--fill:43%"></div>
-              </div>
-              <span class="pipe-range">Nov 2022 – Apr 2023 · 6 mo</span>
-            </div>
-          </div>
-          <ul class="pipe-bullets">
-            <li>Developed and evaluated classical machine learning and deep learning models for early detection and patient referral in oncology.</li>
-            <li>Built ML workflows for data preprocessing, model development, evaluation, and inference using Python, TensorFlow, Keras, Scikit-learn, Pandas, and NumPy.</li>
-            <li>Optimized the ML inference pipeline, reducing processing times from minutes to seconds by improving inefficient Python-based data processing and execution workflows.</li>
-            <li>Integrated machine learning models into backend services using JavaScript, Node.js, and Python.</li>
-            <li>Contributed to R&amp;D projects applying machine learning and deep learning to healthcare, translating computational approaches into clinical-oriented applications.</li>
-          </ul>
-        </div>
+        <div class="exp-ledger">
 
-        <!-- 3. BUAP -->
-        <div class="pipe-card" data-hover>
-          <div class="pipe-header">
-            <div class="pipe-left">
-              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-              <Image class="pipe-logo" src={buapLogo} alt="BUAP" />
-              <div class="pipe-body">
-                <div class="pipe-title-row">
-                  <h3 class="pipe-role">Machine Learning Research Fellow</h3>
-                </div>
-                <span class="pipe-company">BUAP · Benemérita Universidad Autónoma de Puebla</span>
+          <!-- 1. LAYER7.MX -->
+          <article class="exp-entry">
+            <div class="exp-entry__meta">
+              <span class="exp-range">Aug 2024 – Sep 2025 · 14 mo</span>
+              <div class="exp-org">
+                <Image class="exp-logo" src={layer7Logo} alt="Layer7" />
+                <span class="exp-company">Layer7</span>
+              </div>
+              <div class="exp-bar-wrap" aria-hidden="true">
+                <div class="exp-bar" style="--fill:100%"></div>
               </div>
             </div>
-            <div class="pipe-right">
-              <div class="pipe-bar-wrap">
-                <div class="pipe-bar" style="--fill:17%"></div>
-              </div>
-              <span class="pipe-range">Aug 2021 – Oct 2021 · 2 mo</span>
+            <div class="exp-entry__content">
+              <h3 class="exp-role">Artificial Intelligence Analyst</h3>
+              <ul class="exp-bullets">
+                <li>Developed and evaluated classical machine learning models using algorithms including Random Forest and XGBoost for real-world applications.</li>
+                <li>Performed exploratory data analysis (EDA), feature analysis, preprocessing, visualization, and data preparation for machine learning workflows.</li>
+                <li>Applied dimensionality reduction techniques, including PCA, t-SNE, and UMAP, for feature analysis, visualization, and representation exploration.</li>
+                <li>Applied unsupervised learning and clustering techniques, including DBSCAN, HDBSCAN, and hierarchical clustering, for customer segmentation and behavioral analysis.</li>
+                <li>Built and maintained MLOps pipelines for model training, experiment tracking, evaluation, and deployment using MLflow, Weights &amp; Biases, Docker, FastAPI, and cloud infrastructure.</li>
+                <li>Trained and fine-tuned deep learning and speech models using PyTorch and Hugging Face, including ASR and TTS models such as Whisper, WhisperX, PiperTTS, CosyVoice, and Bark.</li>
+                <li>Evaluated and optimized trained models for deployment and inference in production-oriented environments.</li>
+                <li>Deployed and served LLMs and ML models on Linux-based servers using vLLM and Ollama, supporting staging and production environments.</li>
+                <li>Developed ML inference services using Python, FastAPI, REST APIs, and WebSockets for real-time applications.</li>
+                <li>Developed LLM-powered applications and intelligent agents using LangChain and LangGraph.</li>
+              </ul>
             </div>
-          </div>
-          <ul class="pipe-bullets">
-            <li>Built data collection and preprocessing pipelines for machine learning research projects.</li>
-            <li>Developed web scraping solutions in PHP to collect datasets from multiple sources.</li>
-            <li>Performed data cleaning, manipulation, and labeling using R and RStudio.</li>
-            <li>Applied machine learning algorithms with Python, Pandas, and Scikit-learn for classification and structured-data analysis.</li>
-            <li>Developed ETL workflows integrating data extraction, preprocessing, and ML-based classification.</li>
-            <li>Contributed to research-oriented machine learning projects, applying computational and data-driven methods to real-world datasets.</li>
-          </ul>
-        </div>
+          </article>
 
-        <!-- 4. CIMAT -->
-        <div class="pipe-card" data-hover>
-          <div class="pipe-header">
-            <div class="pipe-left">
-              <span class="pipe-status pipe-status--pass" title="Completed">✓</span>
-              <Image class="pipe-logo" src={cimatLogo} alt="CIMAT" />
-              <div class="pipe-body">
-                <div class="pipe-title-row">
-                  <h3 class="pipe-role">Data Science Summer School Participant</h3>
-                </div>
-                <span class="pipe-company">CIMAT · Centro de Investigación en Matemáticas, A.C.</span>
+          <!-- 2. HOSPITAL ÁNGELES PUEBLA -->
+          <article class="exp-entry">
+            <div class="exp-entry__meta">
+              <span class="exp-range">Nov 2022 – Apr 2023 · 6 mo</span>
+              <div class="exp-org">
+                <Image class="exp-logo" src={hospitalAngeles} alt="Hospital Ángeles" />
+                <span class="exp-company">Hospital Ángeles</span>
+              </div>
+              <div class="exp-bar-wrap" aria-hidden="true">
+                <div class="exp-bar" style="--fill:43%"></div>
               </div>
             </div>
-            <div class="pipe-right">
-              <div class="pipe-bar-wrap">
-                <div class="pipe-bar" style="--fill:17%"></div>
-              </div>
-              <span class="pipe-range">Jun 2021 – Aug 2021 · 2 mo</span>
+            <div class="exp-entry__content">
+              <h3 class="exp-role">Data Scientist</h3>
+              <ul class="exp-bullets">
+                <li>Developed and evaluated classical machine learning and deep learning models for early detection and patient referral in oncology.</li>
+                <li>Built ML workflows for data preprocessing, model development, evaluation, and inference using Python, TensorFlow, Keras, Scikit-learn, Pandas, and NumPy.</li>
+                <li>Optimized the ML inference pipeline, reducing processing times from minutes to seconds by improving inefficient Python-based data processing and execution workflows.</li>
+                <li>Integrated machine learning models into backend services using JavaScript, Node.js, and Python.</li>
+                <li>Contributed to R&amp;D projects applying machine learning and deep learning to healthcare, translating computational approaches into clinical-oriented applications.</li>
+              </ul>
             </div>
-          </div>
-          <ul class="pipe-bullets">
-            <li>Collected and processed datasets using the Twitter API, developing data extraction and preprocessing workflows.</li>
-            <li>Performed data cleaning, transformation, and exploratory analysis using R and the Tidyverse ecosystem.</li>
-            <li>Developed sentiment analysis workflows for cryptocurrency-related social media data.</li>
-            <li>Applied statistical and machine learning techniques to analyze social media data and extract research-oriented insights.</li>
-            <li>Worked with ETL processes and data pipelines for data-driven research projects.</li>
-            <li>Received research training in data science, machine learning, exploratory data analysis, and information retrieval.</li>
-          </ul>
-        </div>
+          </article>
 
+          <!-- 3. BUAP -->
+          <article class="exp-entry">
+            <div class="exp-entry__meta">
+              <span class="exp-range">Aug 2021 – Oct 2021 · 2 mo</span>
+              <div class="exp-org">
+                <Image class="exp-logo" src={buapLogo} alt="BUAP" />
+                <span class="exp-company">BUAP · Benemérita Universidad Autónoma de Puebla</span>
+              </div>
+              <div class="exp-bar-wrap" aria-hidden="true">
+                <div class="exp-bar" style="--fill:17%"></div>
+              </div>
+            </div>
+            <div class="exp-entry__content">
+              <h3 class="exp-role">Machine Learning Research Fellow</h3>
+              <ul class="exp-bullets">
+                <li>Built data collection and preprocessing pipelines for machine learning research projects.</li>
+                <li>Developed web scraping solutions in PHP to collect datasets from multiple sources.</li>
+                <li>Performed data cleaning, manipulation, and labeling using R and RStudio.</li>
+                <li>Applied machine learning algorithms with Python, Pandas, and Scikit-learn for classification and structured-data analysis.</li>
+                <li>Developed ETL workflows integrating data extraction, preprocessing, and ML-based classification.</li>
+                <li>Contributed to research-oriented machine learning projects, applying computational and data-driven methods to real-world datasets.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- 4. CIMAT -->
+          <article class="exp-entry">
+            <div class="exp-entry__meta">
+              <span class="exp-range">Jun 2021 – Aug 2021 · 2 mo</span>
+              <div class="exp-org">
+                <Image class="exp-logo" src={cimatLogo} alt="CIMAT" />
+                <span class="exp-company">CIMAT · Centro de Investigación en Matemáticas, A.C.</span>
+              </div>
+              <div class="exp-bar-wrap" aria-hidden="true">
+                <div class="exp-bar" style="--fill:17%"></div>
+              </div>
+            </div>
+            <div class="exp-entry__content">
+              <h3 class="exp-role">Data Science Summer School Participant</h3>
+              <ul class="exp-bullets">
+                <li>Collected and processed datasets using the Twitter API, developing data extraction and preprocessing workflows.</li>
+                <li>Performed data cleaning, transformation, and exploratory analysis using R and the Tidyverse ecosystem.</li>
+                <li>Developed sentiment analysis workflows for cryptocurrency-related social media data.</li>
+                <li>Applied statistical and machine learning techniques to analyze social media data and extract research-oriented insights.</li>
+                <li>Worked with ETL processes and data pipelines for data-driven research projects.</li>
+                <li>Received research training in data science, machine learning, exploratory data analysis, and information retrieval.</li>
+              </ul>
+            </div>
+          </article>
+
+        </div>
       </div>
     </section>
 
     <!-- PORTFOLIO / FEATURED ML PROJECTS -->
-    <section class="section section--portfolio reveal" id="portfolio-section">
-      <h2 class="section-kicker">Featured ML Projects</h2>
-      <div class="portfolio-section-head">
-        <p class="section-sub">Applied machine learning research, production inference systems, and deep learning engineering.</p>
-        <a href="/portfolio" class="portfolio-view-all" id="portfolio-view-all">View full catalog →</a>
-      </div>
-
-      <div class="portfolio-grid">
-        {featuredProjects.map((project, i) => {
-          return (
-            <div class="project-card" style={`--card-delay:${i * 100}ms`}>
-              <div class="project-card__image-wrap">
-                {project.data.image && (
-                  <img src={project.data.image} alt={project.data.title} class="project-card__image" loading="lazy" decoding="async" />
-                )}
-                <span class="project-card__category">{project.data.category}</span>
-              </div>
-              <div class="project-card__content">
-                <h3 class="project-card__title">{project.data.title}</h3>
-                <p class="project-card__desc">{project.data.description}</p>
-                <div class="project-card__tags">
-                  {project.data.tags.map(tag => (
-                    <span class="project-card__tag">{tag}</span>
-                  ))}
-                </div>
-                <div class="project-card__links">
-                  {project.data.githubUrl && (
-                    <a href={project.data.githubUrl} target="_blank" rel="noopener noreferrer" class="project-card__link">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon">
-                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                      </svg>
-                      Code
-                    </a>
-                  )}
-                  {project.data.liveUrl && (
-                    <a href={project.data.liveUrl} target="_blank" rel="noopener noreferrer" class="project-card__link">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon">
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                        <polyline points="15 3 21 3 21 9" />
-                        <line x1="10" y1="14" x2="21" y2="3" />
-                      </svg>
-                      Demo / Model
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <!-- Secondary Side Projects preview -->
-      <div class="side-projects-banner">
-        <div class="side-projects-banner__content">
-          <span class="side-badge">Side &amp; Mobile Projects</span>
-          <h3 class="side-title">Minimalist Snake Game (Flutter)</h3>
-          <p class="side-desc">A clean, distraction-free arcade mobile game built in Flutter and published on the Google Play Store.</p>
+    <section class="band band--paper reveal" id="portfolio-section">
+      <div class="band__inner">
+        <div class="section-head section-head--row">
+          <div>
+            <span class="section-index">03</span>
+            <h2 class="section-heading">Featured ML<br />Projects</h2>
+            <p class="section-sub">Applied machine learning research, production inference systems, and deep learning engineering.</p>
+          </div>
+          <a href="/portfolio" class="editorial-link" id="portfolio-view-all">View full catalog →</a>
         </div>
-        <div class="side-projects-banner__actions">
-          <a href="https://play.google.com/store/apps/details?id=com.vlufire.snakein" target="_blank" rel="noopener noreferrer" class="side-link-btn side-link-btn--primary">
-            Play Store →
-          </a>
-          <a href="/sideprojects" class="side-link-btn">
-            View Side Projects →
-          </a>
+
+        <div class="project-spreads">
+          {featuredProjects.map((project, i) => {
+            const artVariant = getArtVariant(project.id);
+            const isFlipped = i % 2 === 1;
+            return (
+              <article class:list={['project-spread', 'reveal', { 'project-spread--flipped': isFlipped }]}>
+                <div class="project-spread__art">
+                  <ArtCompositions variant={artVariant} idPrefix={`home-proj-${i}`} />
+                </div>
+                <div class="project-spread__body">
+                  <div class="project-spread__kicker-row">
+                    <span class="project-spread__num">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="project-spread__category">{project.data.category}</span>
+                  </div>
+                  <h3 class="project-spread__title">{project.data.title}</h3>
+                  <p class="project-spread__desc">{project.data.description}</p>
+                  <div class="project-spread__tags">
+                    {project.data.tags.map(tag => (
+                      <span class="mono-tag">{tag}</span>
+                    ))}
+                  </div>
+                  <div class="project-spread__links">
+                    {project.data.githubUrl && (
+                      <a href={project.data.githubUrl} target="_blank" rel="noopener noreferrer" class="editorial-action">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon">
+                          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                        </svg>
+                        <span>Code</span>
+                      </a>
+                    )}
+                    {project.data.liveUrl && (
+                      <a href={project.data.liveUrl} target="_blank" rel="noopener noreferrer" class="editorial-action editorial-action--primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                          <polyline points="15 3 21 3 21 9" />
+                          <line x1="10" y1="14" x2="21" y2="3" />
+                        </svg>
+                        <span>Demo / Model</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <!-- Secondary Side Projects Feature Block (Ink architectural band) -->
+        <div class="side-feature reveal">
+          <div class="side-feature__content">
+            <span class="side-badge">Side &amp; Mobile Projects</span>
+            <h3 class="side-title">Minimalist Snake Game (Flutter)</h3>
+            <p class="side-desc">A clean, distraction-free arcade mobile game built in Flutter and published on the Google Play Store.</p>
+          </div>
+          <div class="side-feature__actions">
+            <a href="https://play.google.com/store/apps/details?id=com.vlufire.snakein" target="_blank" rel="noopener noreferrer" class="side-btn side-btn--primary">
+              Play Store →
+            </a>
+            <a href="/sideprojects" class="side-btn side-btn--secondary">
+              View Side Projects →
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TECH STACK — infinite marquee ticker -->
-    <section class="section section--stack reveal" id="stack-section">
-      <h2 class="section-kicker">Stack</h2>
-      <p class="section-sub">From model training to production systems.</p>
+    <!-- TECH STACK — Editorial Marquee on Paper Tint -->
+    <section class="band band--paper-tint reveal" id="stack-section">
+      <div class="band__inner">
+        <div class="section-head">
+          <span class="section-index">04</span>
+          <h2 class="section-heading">Stack</h2>
+          <p class="section-sub">From model training to production systems.</p>
+        </div>
+      </div>
 
       <div class="marquee-wrap">
-
         <!-- Row 1 → scrolls left -->
         <div class="marquee">
           <div class="marquee__track marquee__track--left">
-            <!-- Original set -->
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python" loading="lazy" decoding="async">      <span>Python</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" alt="PyTorch" loading="lazy" decoding="async">     <span>PyTorch</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="TensorFlow" loading="lazy" decoding="async"><span>TensorFlow</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/keras/keras-original.svg" alt="Keras" loading="lazy" decoding="async">       <span>Keras</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" alt="Scikit" loading="lazy" decoding="async">  <span>Scikit-Learn</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" alt="NumPy" loading="lazy" decoding="async">       <span>NumPy</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg" alt="Pandas" loading="lazy" decoding="async">      <span>Pandas</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/matplotlib/matplotlib-original.svg" alt="Matplotlib" loading="lazy" decoding="async"><span>Matplotlib</span></div>
-            <div class="tech-pill"><Image src={langchainLogo} alt="LangChain" width={20} /><span>LangChain</span></div>
-            <div class="tech-pill"><Image src={langgraphLogo} alt="LangGraph" width={20} /><span>LangGraph</span></div>
-            <div class="tech-pill"><img src="https://images.chainguard.dev/logos/mlflow.svg" alt="MLflow" loading="lazy" decoding="async">      <span>MLflow</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" alt="FastAPI" loading="lazy" decoding="async">     <span>FastAPI</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python" loading="lazy" decoding="async" /><span>Python</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" alt="PyTorch" loading="lazy" decoding="async" /><span>PyTorch</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="TensorFlow" loading="lazy" decoding="async" /><span>TensorFlow</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/keras/keras-original.svg" alt="Keras" loading="lazy" decoding="async" /><span>Keras</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" alt="Scikit" loading="lazy" decoding="async" /><span>Scikit-Learn</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" alt="NumPy" loading="lazy" decoding="async" /><span>NumPy</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg" alt="Pandas" loading="lazy" decoding="async" /><span>Pandas</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/matplotlib/matplotlib-original.svg" alt="Matplotlib" loading="lazy" decoding="async" /><span>Matplotlib</span></div>
+            <div class="tech-chip"><Image src={langchainLogo} alt="LangChain" width={20} /><span>LangChain</span></div>
+            <div class="tech-chip"><Image src={langgraphLogo} alt="LangGraph" width={20} /><span>LangGraph</span></div>
+            <div class="tech-chip"><img src="https://images.chainguard.dev/logos/mlflow.svg" alt="MLflow" loading="lazy" decoding="async" /><span>MLflow</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" alt="FastAPI" loading="lazy" decoding="async" /><span>FastAPI</span></div>
             <!-- Duplicate for seamless loop -->
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" loading="lazy" decoding="async"><span>Python</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" alt="" loading="lazy" decoding="async"><span>PyTorch</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="" loading="lazy" decoding="async"><span>TensorFlow</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/keras/keras-original.svg" alt="" loading="lazy" decoding="async"><span>Keras</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" alt="" loading="lazy" decoding="async"><span>Scikit-Learn</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" alt="" loading="lazy" decoding="async"><span>NumPy</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg" alt="" loading="lazy" decoding="async"><span>Pandas</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/matplotlib/matplotlib-original.svg" alt="" loading="lazy" decoding="async"><span>Matplotlib</span></div>
-            <div class="tech-pill" aria-hidden="true"><Image src={langchainLogo} alt="" width={20} /><span>LangChain</span></div>
-            <div class="tech-pill" aria-hidden="true"><Image src={langgraphLogo} alt="" width={20} /><span>LangGraph</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://images.chainguard.dev/logos/mlflow.svg" alt="" loading="lazy" decoding="async"><span>MLflow</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" alt="" loading="lazy" decoding="async"><span>FastAPI</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" loading="lazy" decoding="async" /><span>Python</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" alt="" loading="lazy" decoding="async" /><span>PyTorch</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="" loading="lazy" decoding="async" /><span>TensorFlow</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/keras/keras-original.svg" alt="" loading="lazy" decoding="async" /><span>Keras</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" alt="" loading="lazy" decoding="async" /><span>Scikit-Learn</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" alt="" loading="lazy" decoding="async" /><span>NumPy</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg" alt="" loading="lazy" decoding="async" /><span>Pandas</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/matplotlib/matplotlib-original.svg" alt="" loading="lazy" decoding="async" /><span>Matplotlib</span></div>
+            <div class="tech-chip" aria-hidden="true"><Image src={langchainLogo} alt="" width={20} /><span>LangChain</span></div>
+            <div class="tech-chip" aria-hidden="true"><Image src={langgraphLogo} alt="" width={20} /><span>LangGraph</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://images.chainguard.dev/logos/mlflow.svg" alt="" loading="lazy" decoding="async" /><span>MLflow</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" alt="" loading="lazy" decoding="async" /><span>FastAPI</span></div>
           </div>
         </div>
 
         <!-- Row 2 → scrolls right -->
         <div class="marquee">
           <div class="marquee__track marquee__track--right">
-            <!-- Original set -->
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="JS" loading="lazy" decoding="async">      <span>JavaScript</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="C++" loading="lazy" decoding="async">     <span>C++</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" alt="Postgres" loading="lazy" decoding="async"><span>PostgreSQL</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="MySQL" loading="lazy" decoding="async">   <span>MySQL</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="Docker" loading="lazy" decoding="async">  <span>Docker</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="Git" loading="lazy" decoding="async">     <span>Git</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="GitHub" loading="lazy" decoding="async">  <span>GitHub</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" alt="Jupyter" loading="lazy" decoding="async"> <span>Jupyter</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="VSCode" loading="lazy" decoding="async">  <span>VS Code</span></div>
-            <div class="tech-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bitbucket/bitbucket-original.svg" alt="Bitbucket" loading="lazy" decoding="async"><span>Bitbucket</span></div>
-            <div class="tech-pill"><img src="https://cdn.worldvectorlogo.com/logos/seaborn-1.svg" alt="Seaborn" loading="lazy" decoding="async"> <span>Seaborn</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="JS" loading="lazy" decoding="async" /><span>JavaScript</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="C++" loading="lazy" decoding="async" /><span>C++</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" alt="Postgres" loading="lazy" decoding="async" /><span>PostgreSQL</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="MySQL" loading="lazy" decoding="async" /><span>MySQL</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="Docker" loading="lazy" decoding="async" /><span>Docker</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="Git" loading="lazy" decoding="async" /><span>Git</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="GitHub" loading="lazy" decoding="async" /><span>GitHub</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" alt="Jupyter" loading="lazy" decoding="async" /><span>Jupyter</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="VSCode" loading="lazy" decoding="async" /><span>VS Code</span></div>
+            <div class="tech-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bitbucket/bitbucket-original.svg" alt="Bitbucket" loading="lazy" decoding="async" /><span>Bitbucket</span></div>
+            <div class="tech-chip"><img src="https://cdn.worldvectorlogo.com/logos/seaborn-1.svg" alt="Seaborn" loading="lazy" decoding="async" /><span>Seaborn</span></div>
             <!-- Duplicate -->
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="" loading="lazy" decoding="async"><span>JavaScript</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="" loading="lazy" decoding="async"><span>C++</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" alt="" loading="lazy" decoding="async"><span>PostgreSQL</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="" loading="lazy" decoding="async"><span>MySQL</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="" loading="lazy" decoding="async"><span>Docker</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="" loading="lazy" decoding="async"><span>Git</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" loading="lazy" decoding="async"><span>GitHub</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" alt="" loading="lazy" decoding="async"><span>Jupyter</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="" loading="lazy" decoding="async"><span>VS Code</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bitbucket/bitbucket-original.svg" alt="" loading="lazy" decoding="async"><span>Bitbucket</span></div>
-            <div class="tech-pill" aria-hidden="true"><img src="https://cdn.worldvectorlogo.com/logos/seaborn-1.svg" alt="" loading="lazy" decoding="async"><span>Seaborn</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="" loading="lazy" decoding="async" /><span>JavaScript</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="" loading="lazy" decoding="async" /><span>C++</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" alt="" loading="lazy" decoding="async" /><span>PostgreSQL</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="" loading="lazy" decoding="async" /><span>MySQL</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="" loading="lazy" decoding="async" /><span>Docker</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="" loading="lazy" decoding="async" /><span>Git</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" loading="lazy" decoding="async" /><span>GitHub</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" alt="" loading="lazy" decoding="async" /><span>Jupyter</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="" loading="lazy" decoding="async" /><span>VS Code</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bitbucket/bitbucket-original.svg" alt="" loading="lazy" decoding="async" /><span>Bitbucket</span></div>
+            <div class="tech-chip" aria-hidden="true"><img src="https://cdn.worldvectorlogo.com/logos/seaborn-1.svg" alt="" loading="lazy" decoding="async" /><span>Seaborn</span></div>
           </div>
         </div>
-
       </div>
     </section>
 
     <!-- WRITING / BLOG -->
-    <section class="section section--blog reveal" id="latest-posts">
-      <h2 class="section-kicker">Writing</h2>
-      <div class="blog-section-head">
-        <p class="section-sub">Technical writing on Machine Learning, Deep Learning, ML Systems, and software infrastructure.</p>
-        <a href="/blog" class="blog-view-all" id="blog-view-all">View all →</a>
-      </div>
+    <section class="band band--paper reveal" id="latest-posts">
+      <div class="band__inner">
+        <div class="section-head section-head--row">
+          <div>
+            <span class="section-index">05</span>
+            <h2 class="section-heading">Writing</h2>
+            <p class="section-sub">Technical writing on Machine Learning, Deep Learning, ML Systems, and software infrastructure.</p>
+          </div>
+          <a href="/blog" class="editorial-link" id="blog-view-all">View all →</a>
+        </div>
 
-      <ul class="home-post-list" role="list">
-        {latestPosts.map((post, i) => {
-          const slug = post.data.slug ?? post.id;
-          const folder = post.data.folder ?? 'dev';
-          const color  = folderColors[folder] ?? 'var(--sage)';
-          const label  = folderLabels[folder] ?? folder;
-          const date   = post.data.pubDate.toLocaleDateString('en-US', {
-            timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
-          });
-          return (
-            <li class="home-post-card" style={`--card-delay:${i * 80}ms`}>
-              <a href={`/posts/${slug}`} class="home-post-link" id={`home-post-${i}`}>
-                <div class="home-post-left">
-                  <span
-                    class="home-post-tag"
-                    style={`color:${color};border-color:color-mix(in srgb,${color} 30%,transparent);background:color-mix(in srgb,${color} 10%,transparent)`}
-                  >{label}</span>
-                  <h3 class="home-post-title">{post.data.title}</h3>
-                  <p class="home-post-desc">{post.data.description}</p>
-                </div>
-                <div class="home-post-right">
-                  <time class="home-post-date">{date}</time>
-                  {post.data.readingTime && (
-                    <span class="home-post-rt">{post.data.readingTime}</span>
-                  )}
+        <ul class="home-post-list" role="list">
+          {latestPosts.map((post, i) => {
+            const slug = post.data.slug ?? post.id;
+            const folder = post.data.folder ?? 'dev';
+            const label  = folderLabels[folder] ?? folder;
+            const date   = post.data.pubDate.toLocaleDateString('en-US', {
+              timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
+            });
+            return (
+              <li class="home-post-item">
+                <a href={`/posts/${slug}`} class="home-post-link" id={`home-post-${i}`}>
+                  <div class="home-post-meta">
+                    <span class="home-post-tag">{label}</span>
+                    <time class="home-post-date">{date}</time>
+                    {post.data.readingTime && (
+                      <span class="home-post-rt">{post.data.readingTime}</span>
+                    )}
+                  </div>
+                  <div class="home-post-main">
+                    <h3 class="home-post-title">{post.data.title}</h3>
+                    <p class="home-post-desc">{post.data.description}</p>
+                  </div>
                   <span class="home-post-arrow" aria-hidden="true">→</span>
-                </div>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
 
     <!-- GITHUB & FEATURED REPOSITORIES -->
-    <section class="section reveal" id="github-section">
-      <h2 class="section-kicker">GitHub &amp; Open Source</h2>
-      <p class="section-sub">A year of code, commits, and open-source machine learning repositories.</p>
-      
-      <div style="margin-top: 1.5rem; margin-bottom: 2rem;">
-        <GithubGraph />
-      </div>
+    <section class="band band--steel-tint reveal" id="github-section">
+      <div class="band__inner">
+        <div class="section-head">
+          <span class="section-index">06</span>
+          <h2 class="section-heading">GitHub &amp;<br />Open Source</h2>
+          <p class="section-sub">A year of code, commits, and open-source machine learning repositories.</p>
+        </div>
 
-      <h3 class="featured-gh-kicker">Featured Repositories</h3>
-      <div class="gh-repos-grid">
+        <div class="gh-block">
+          <GithubGraph />
+        </div>
 
-        <!-- 1. treedecision -->
-        <a href="https://github.com/reschip/treedecision_e2e_multidataset" target="_blank" rel="noopener noreferrer" class="gh-repo-card">
-          <div class="gh-repo-head">
-            <span class="gh-repo-kind">ML Monorepo</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gh-ext-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </div>
-          <h4 class="gh-repo-title">treedecision_e2e_multidataset</h4>
-          <p class="gh-repo-desc">Production-grade ML monorepo deploying three classification domains via unified FastAPI, Docker Compose, and automated pytest suites.</p>
-          <div class="gh-repo-tags">
-            <span>Python</span><span>FastAPI</span><span>Docker</span><span>Scikit-Learn</span>
-          </div>
-        </a>
+        <h3 class="featured-gh-kicker">Featured Repositories</h3>
+        <div class="gh-repos-grid">
 
-        <!-- 2. Qwen3.5-VL-BIRADS -->
-        <a href="https://huggingface.co/reschip/Qwen3.5-VL-BIRADS" target="_blank" rel="noopener noreferrer" class="gh-repo-card">
-          <div class="gh-repo-head">
-            <span class="gh-repo-kind">Vision-Language Research</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gh-ext-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </div>
-          <h4 class="gh-repo-title">reschip/Qwen3.5-VL-BIRADS</h4>
-          <p class="gh-repo-desc">Fine-tuned vision-language model for digital mammography BI-RADS assessment with Unsloth and GGUF quantization (700+ downloads on HF).</p>
-          <div class="gh-repo-tags">
-            <span>PyTorch</span><span>TRL</span><span>VLM</span><span>GGUF</span>
-          </div>
-        </a>
+          <!-- 1. treedecision -->
+          <a href="https://github.com/reschip/treedecision_e2e_multidataset" target="_blank" rel="noopener noreferrer" class="gh-repo-entry">
+            <div class="gh-repo-head">
+              <span class="gh-repo-kind">ML Monorepo</span>
+              <span class="gh-repo-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h4 class="gh-repo-title">treedecision_e2e_multidataset</h4>
+            <p class="gh-repo-desc">Production-grade ML monorepo deploying three classification domains via unified FastAPI, Docker Compose, and automated pytest suites.</p>
+            <div class="gh-repo-tags">
+              <span>Python</span><span>FastAPI</span><span>Docker</span><span>Scikit-Learn</span>
+            </div>
+          </a>
 
+          <!-- 2. Qwen3.5-VL-BIRADS -->
+          <a href="https://huggingface.co/reschip/Qwen3.5-VL-BIRADS" target="_blank" rel="noopener noreferrer" class="gh-repo-entry">
+            <div class="gh-repo-head">
+              <span class="gh-repo-kind">Vision-Language Research</span>
+              <span class="gh-repo-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h4 class="gh-repo-title">reschip/Qwen3.5-VL-BIRADS</h4>
+            <p class="gh-repo-desc">Fine-tuned vision-language model for digital mammography BI-RADS assessment with Unsloth and GGUF quantization (700+ downloads on HF).</p>
+            <div class="gh-repo-tags">
+              <span>PyTorch</span><span>TRL</span><span>VLM</span><span>GGUF</span>
+            </div>
+          </a>
+
+        </div>
       </div>
     </section>
 
     <!-- EDUCATION -->
-    <section class="section section--edu reveal" id="education-section">
-      <h2 class="section-kicker">Education</h2>
-
-      <div class="edu-list">
-
-        <!-- MSc — current -->
-        <div class="edu-item">
-          <div class="edu-badge edu-badge--msc">MSc</div>
-          <div class="edu-body">
-            <h3 class="edu-degree">Master of Science in Computer Science</h3>
-            <span class="edu-field">Artificial Intelligence</span>
-            <span class="edu-school">Centro de Investigación y de Estudios Avanzados del IPN — Cinvestav</span>
+    <section class="band band--paper reveal" id="education-section">
+      <div class="band__inner edu-split">
+        <div class="edu-split__lead">
+          <div class="section-head">
+            <span class="section-index">07</span>
+            <h2 class="section-heading">Education</h2>
           </div>
-          <div class="edu-meta">
-            <span class="edu-years">2025 – 2027</span>
-            <span class="edu-status edu-status--active">In Progress</span>
-          </div>
+          <GenerativeForms variant="lissajous" class="edu-gen-art" />
         </div>
 
-        <!-- BSc — completed -->
-        <div class="edu-item">
-          <div class="edu-badge edu-badge--bsc">BSc</div>
-          <div class="edu-body">
-            <h3 class="edu-degree">Bachelor in Computer Science</h3>
-            <span class="edu-field">Computational Science</span>
-            <span class="edu-school">Benemérita Universidad Autónoma de Puebla — BUAP</span>
-          </div>
-          <div class="edu-meta">
-            <span class="edu-years">2018 – 2023</span>
-            <span class="edu-status edu-status--done">Completed</span>
-          </div>
-        </div>
+        <div class="edu-list">
 
+          <!-- MSc — current -->
+          <div class="edu-item">
+            <div class="edu-degree-mark">MSc</div>
+            <div class="edu-body">
+              <h3 class="edu-degree">Master of Science in Computer Science</h3>
+              <span class="edu-field">Artificial Intelligence</span>
+              <span class="edu-school">Centro de Investigación y de Estudios Avanzados del IPN — Cinvestav</span>
+            </div>
+            <div class="edu-meta">
+              <span class="edu-years">2025 – 2027</span>
+              <span class="edu-status edu-status--active">In Progress</span>
+            </div>
+          </div>
+
+          <!-- BSc — completed -->
+          <div class="edu-item">
+            <div class="edu-degree-mark edu-degree-mark--secondary">BSc</div>
+            <div class="edu-body">
+              <h3 class="edu-degree">Bachelor in Computer Science</h3>
+              <span class="edu-field">Computational Science</span>
+              <span class="edu-school">Benemérita Universidad Autónoma de Puebla — BUAP</span>
+            </div>
+            <div class="edu-meta">
+              <span class="edu-years">2018 – 2023</span>
+              <span class="edu-status edu-status--done">Completed</span>
+            </div>
+          </div>
+
+        </div>
       </div>
     </section>
 
-    <!-- CERTIFICATIONS & MEMBERSHIPS — terminal log -->
-    <section class="section section--terminal reveal" id="credentials-section">
-
-      <!-- Fake terminal window title bar -->
-      <div class="term-bar">
-        <span class="term-dot" style="background:#C4686E"></span>
-        <span class="term-dot" style="background:#D4A574"></span>
-        <span class="term-dot" style="background:#5F9E84"></span>
-        <span class="term-filename">credentials.log</span>
-      </div>
-
-      <!-- Terminal body -->
-      <div class="term-body">
-
-        <!-- Prompt line -->
-        <div class="term-prompt">
-          <span class="term-user">andreschipol</span><span class="term-at">@</span><span class="term-host">portfolio</span><span class="term-symbol"> % </span><span class="term-cmd">cat credentials.log</span>
+    <!-- CERTIFICATIONS & MEMBERSHIPS — Architectural Ink Terminal Band -->
+    <section class="band band--ink reveal" id="credentials-section">
+      <div class="band__inner">
+        <div class="term-header">
+          <div class="term-meta-left">
+            <span class="section-index section-index--light">08</span>
+            <span class="term-filename">credentials.log</span>
+          </div>
+          <div class="term-prompt">
+            <span class="term-user">andreschipol</span><span class="term-at">@</span><span class="term-host">portfolio</span><span class="term-symbol"> % </span><span class="term-cmd">cat credentials.log</span>
+          </div>
         </div>
 
-        <!-- Log lines -->
-        <div class="log-line" data-hover>
-          <span class="log-ts">2026-06</span>
-          <span class="log-lvl" style="background: var(--sky);">MEMB</span>
-          <span class="log-msg">IEEE Student Membership <span class="log-details">(Spectrum, Potentials)</span></span>
-          <span class="log-src">IEEE</span>
-          <code class="log-id">
-            <a href="https://www.ieee.org/membership/join" target="_blank" rel="noopener noreferrer" class="term-link">ieee.org</a>
-          </code>
-        </div>
+        <div class="term-body">
+          <div class="log-line">
+            <span class="log-ts">2026-06</span>
+            <span class="log-lvl log-lvl--memb">MEMB</span>
+            <span class="log-msg">IEEE Student Membership <span class="log-details">(Spectrum, Potentials)</span></span>
+            <span class="log-src">IEEE</span>
+            <code class="log-id">
+              <a href="https://www.ieee.org/membership/join" target="_blank" rel="noopener noreferrer" class="term-link">ieee.org</a>
+            </code>
+          </div>
 
-        <div class="log-line" data-hover>
-          <span class="log-ts">2026-06</span>
-          <span class="log-lvl" style="background: var(--sky);">MEMB</span>
-          <span class="log-msg">IEEE Computer Society Membership <span class="log-details">(Computer Mag, CSDL)</span></span>
-          <span class="log-src">IEEE CS</span>
-          <code class="log-id">
-            <a href="http://www.computer.org" target="_blank" rel="noopener noreferrer" class="term-link">computer.org</a>
-          </code>
-        </div>
+          <div class="log-line">
+            <span class="log-ts">2026-06</span>
+            <span class="log-lvl log-lvl--memb">MEMB</span>
+            <span class="log-msg">IEEE Computer Society Membership <span class="log-details">(Computer Mag, CSDL)</span></span>
+            <span class="log-src">IEEE CS</span>
+            <code class="log-id">
+              <a href="http://www.computer.org" target="_blank" rel="noopener noreferrer" class="term-link">computer.org</a>
+            </code>
+          </div>
 
-        <div class="log-line" data-hover>
-          <span class="log-ts">2025-03</span>
-          <span class="log-lvl">CERT</span>
-          <span class="log-msg">Data Engineering Professional Certificate</span>
-          <span class="log-src">DeepLearning.AI</span>
-          <code class="log-id">1T31Y80LUUQV</code>
-        </div>
+          <div class="log-line">
+            <span class="log-ts">2025-03</span>
+            <span class="log-lvl">CERT</span>
+            <span class="log-msg">Data Engineering Professional Certificate</span>
+            <span class="log-src">DeepLearning.AI</span>
+            <code class="log-id">1T31Y80LUUQV</code>
+          </div>
 
-        <div class="log-line" data-hover>
-          <span class="log-ts">2025-03</span>
-          <span class="log-lvl">CERT</span>
-          <span class="log-msg">Introduction to LangGraph</span>
-          <span class="log-src">LangChain</span>
-          <code class="log-id">kkg359aynw</code>
-        </div>
+          <div class="log-line">
+            <span class="log-ts">2025-03</span>
+            <span class="log-lvl">CERT</span>
+            <span class="log-msg">Introduction to LangGraph</span>
+            <span class="log-src">LangChain</span>
+            <code class="log-id">kkg359aynw</code>
+          </div>
 
-        <div class="log-line" data-hover>
-          <span class="log-ts">2024-03</span>
-          <span class="log-lvl">CERT</span>
-          <span class="log-msg">Google Cloud Computing Foundations</span>
-          <span class="log-src">Google</span>
-          <code class="log-id">—</code>
-        </div>
+          <div class="log-line">
+            <span class="log-ts">2024-03</span>
+            <span class="log-lvl">CERT</span>
+            <span class="log-msg">Google Cloud Computing Foundations</span>
+            <span class="log-src">Google</span>
+            <code class="log-id">—</code>
+          </div>
 
-        <div class="log-line" data-hover>
-          <span class="log-ts">2021-07</span>
-          <span class="log-lvl">CERT</span>
-          <span class="log-msg">Quantitative Analyst with R Track</span>
-          <span class="log-src">DataCamp</span>
-          <code class="log-id">—</code>
-        </div>
+          <div class="log-line">
+            <span class="log-ts">2021-07</span>
+            <span class="log-lvl">CERT</span>
+            <span class="log-msg">Quantitative Analyst with R Track</span>
+            <span class="log-src">DataCamp</span>
+            <code class="log-id">—</code>
+          </div>
 
-        <div class="log-line" data-hover>
-          <span class="log-ts">2021-06</span>
-          <span class="log-lvl">CERT</span>
-          <span class="log-msg">AZ-900: Microsoft Azure Fundamentals</span>
-          <span class="log-src">Microsoft</span>
-          <code class="log-id">90029376</code>
-        </div>
+          <div class="log-line">
+            <span class="log-ts">2021-06</span>
+            <span class="log-lvl">CERT</span>
+            <span class="log-msg">AZ-900: Microsoft Azure Fundamentals</span>
+            <span class="log-src">Microsoft</span>
+            <code class="log-id">90029376</code>
+          </div>
 
-        <!-- Cursor line -->
-        <div class="term-cursor-line">
-          <span class="term-symbol">% </span><span class="term-cursor">█</span>
+          <div class="term-cursor-line">
+            <span class="term-symbol">% </span><span class="term-cursor">█</span>
+          </div>
         </div>
-
       </div>
     </section>
 
@@ -674,100 +664,181 @@ const folderLabels: Record<string, string> = {
 
 </Layout>
 
-<style is:global>
-
+<style>
   /* ═══════════════════════════════════════════════════
-     HERO
+     HERO — ASYMMETRIC EDITORIAL SPREAD
   ═══════════════════════════════════════════════════ */
   .hero {
-    display: grid;
-    grid-template-columns: 1fr 55%;
-    min-height: 100vh;
+    background: var(--paper);
+    padding: clamp(2rem, 5vw, 4.5rem) var(--gutter) clamp(4.5rem, 8vw, 7.5rem);
   }
 
-  /* Left panel */
+  .hero__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2.5rem, 5vw, 5.5rem);
+    align-items: center;
+  }
+
   .hero__panel {
-    background: var(--cream);
-    padding: 5rem 3rem 4rem 4rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 1.4rem;
-    border-right: 1px solid var(--rule);
-    position: relative;
-    z-index: 2;
+    align-items: flex-start;
+    gap: 1.75rem;
+  }
+
+  .hero__identity {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
   }
 
   .hero__avatar {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
+    width: 58px;
+    height: 58px;
     object-fit: cover;
-    border: 2px solid var(--rule);
+    flex-shrink: 0;
+    filter: contrast(1.04);
   }
 
   .hero__eyebrow {
-    font-size: .7rem;
-    font-weight: 600;
-    letter-spacing: .16em;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--sage);
+    color: var(--ultramarine);
+    line-height: 1.5;
   }
 
   .hero__name {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 6.8vw, 6.4rem);
     font-weight: 900;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+    line-height: 0.93;
+    letter-spacing: -0.045em;
     color: var(--ink);
   }
 
+  .hero__name-line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .hero__name-word {
+    display: inline-block;
+    animation: wordReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .hero__name-line:nth-child(2) .hero__name-word {
+    animation-delay: 0.12s;
+  }
+
+  @keyframes wordReveal {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   .hero__accent {
-    color: var(--sage);
+    color: var(--ultramarine);
   }
 
   .hero__bio {
-    font-size: .95rem;
-    line-height: 1.75;
-    color: var(--ink-2);
-    max-width: 380px;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    line-height: 1.7;
+    color: var(--ink-muted);
+    max-width: 520px;
     font-weight: 400;
   }
 
   .hero__msc {
-    font-size: .8rem;
-    font-weight: 700;
-    letter-spacing: .08em;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--sage);
-    margin-top: -.4rem;
+    color: var(--ink);
+    background: var(--steel-tint);
+    padding: 0.45rem 0.9rem;
   }
 
-  /* Social buttons */
+  .hero__links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+  }
+
+  .hero__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.95rem 1.6rem;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+
+  .hero__cta--primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .hero__cta--primary:hover {
+    background: var(--ultramarine);
+    transform: translateY(-2px);
+  }
+
+  .hero__cta--secondary {
+    background: var(--steel-tint);
+    color: var(--ink);
+  }
+
+  .hero__cta--secondary:hover {
+    background: var(--steel);
+    transform: translateY(-2px);
+  }
+
+  .hero__cta-arrow {
+    transition: transform 0.25s ease;
+  }
+
+  .hero__cta:hover .hero__cta-arrow {
+    transform: translateX(4px);
+  }
+
   .hero__socials {
     display: flex;
-    gap: .85rem;
+    gap: 0.65rem;
     align-items: center;
     flex-wrap: wrap;
+    margin-top: 0.5rem;
   }
 
   .social-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    color: var(--ink-2);
-    background: #fff;
-    transition:
-      border-color .2s,
-      color .2s,
-      transform .2s cubic-bezier(.34,1.56,.64,1),
-      background .2s;
+    width: 40px;
+    height: 40px;
+    background: var(--paper-tint);
+    color: var(--ink);
     text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   }
 
   .social-btn svg,
@@ -778,602 +849,492 @@ const folderLabels: Record<string, string> = {
   }
 
   .social-btn img {
-    filter: grayscale(1) opacity(.55);
-    transition: filter .2s;
+    filter: grayscale(1) brightness(0.28) contrast(1.4);
+    transition: filter 0.2s ease;
   }
 
   .social-btn:hover {
-    border-color: var(--sage);
-    color: var(--sage);
-    background: #f0f7f4;
-    transform: translateY(-3px);
-  }
-
-  .social-btn:hover img {
-    filter: none;
-  }
-
-  /* Viz legend */
-  .viz-legend {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    margin-top: .5rem;
-    flex-wrap: wrap;
-  }
-
-  .viz-legend__dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .viz-legend__dot--trail { background: var(--sage); }
-  .viz-legend__dot--point { background: var(--rose); }
-
-  .viz-legend__label {
-    font-size: .68rem;
-    color: var(--dust);
-    letter-spacing: .04em;
-    margin-right: .6rem;
-  }
-
-  /* Right spacer (canvas is fixed) */
-  .hero__canvas-spacer { /* purely a layout column placeholder */ }
-
-  /* ── Option A: Hero blog link ──────────────────── */
-  .hero__blog-link {
-    display: inline-flex;
-    align-items: center;
-    gap: .75rem;
-    text-decoration: none;
-    margin-bottom: -.25rem; /* tighten gap before socials */
-  }
-
-  .hero__blog-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-    color: var(--sage);
-    background: color-mix(in srgb, var(--sage) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--sage) 30%, transparent);
-    padding: .3rem .75rem;
-    border-radius: 99px;
-    transition: background .2s, border-color .2s, transform .2s cubic-bezier(.34,1.56,.64,1);
-  }
-
-  .hero__blog-pill svg {
-    width: 13px;
-    height: 13px;
-    stroke: currentColor;
-    flex-shrink: 0;
-  }
-
-  .hero__blog-arrow {
-    font-size: .8rem;
-    color: var(--dust);
-    transition: transform .2s, color .2s;
-  }
-
-  .hero__blog-link:hover .hero__blog-pill {
-    background: color-mix(in srgb, var(--sage) 18%, transparent);
-    border-color: var(--sage);
+    background: var(--ultramarine);
+    color: var(--paper);
     transform: translateY(-2px);
   }
 
-  .hero__blog-link:hover .hero__blog-arrow {
-    transform: translateX(4px);
-    color: var(--sage);
+  .social-btn:hover img {
+    filter: brightness(10);
   }
 
-  .hero__links {
-    display: flex;
-    gap: 1.25rem;
-    align-items: center;
-    flex-wrap: wrap;
+  .hero__art {
+    width: 100%;
+    max-width: 580px;
+    justify-self: end;
   }
 
   /* ═══════════════════════════════════════════════════
-     CONTENT AREA
+     EDITORIAL BANDS & TYPOGRAPHIC HIERARCHY
   ═══════════════════════════════════════════════════ */
-  .content-area {
-    background: var(--cream);
-    border-top: 1px solid var(--rule);
-    position: relative;
-    z-index: 2;
+  .band {
+    width: 100%;
+    padding: clamp(5rem, 9vw, 8.5rem) var(--gutter);
   }
 
-  .section {
-    max-width: 900px;
+  .band--paper {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .band--paper-tint {
+    background: var(--paper-tint);
+    color: var(--ink);
+  }
+
+  .band--steel-tint {
+    background: var(--steel-tint);
+    color: var(--ink);
+  }
+
+  .band--ink {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .band__inner {
+    max-width: var(--container-max);
     margin: 0 auto;
-    padding: 4.5rem 2rem;
-    border-bottom: 1px solid var(--rule);
   }
 
-  .section:last-child { border-bottom: none; }
+  .section-index {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--ultramarine);
+    margin-bottom: 0.85rem;
+  }
 
-  .section-kicker {
-    font-family: 'Outfit', sans-serif;
-    font-size: .78rem;
-    font-weight: 800;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-    margin-bottom: 1.5rem;
+  .section-index--light {
+    color: var(--steel);
+    margin-bottom: 0;
+  }
+
+  .section-head {
+    margin-bottom: clamp(2.75rem, 5vw, 4.5rem);
+  }
+
+  .section-head--row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .section-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4.4rem);
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    color: var(--ink);
   }
 
   .section-sub {
-    font-size: .9rem;
-    color: var(--dust);
-    margin-top: -.5rem;
-    margin-bottom: 2rem;
-    line-height: 1.6;
+    font-family: var(--font-body);
+    font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+    line-height: 1.65;
+    color: var(--ink-muted);
+    max-width: 560px;
+    margin-top: 1.15rem;
   }
 
-  /* Scroll reveal */
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition:
-      opacity .65s cubic-bezier(.25,.46,.45,.94),
-      transform .65s cubic-bezier(.25,.46,.45,.94);
+  .editorial-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ultramarine);
+    text-decoration: none;
+    padding-bottom: 0.25rem;
+    transition: color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
   }
-  .reveal.visible { opacity: 1; transform: none; }
+
+  .editorial-link:hover {
+    color: var(--ink);
+    transform: translateX(4px);
+  }
 
   /* ═══════════════════════════════════════════════════
-     ABOUT
+     01 / ABOUT — ASYMMETRIC SPLIT
   ═══════════════════════════════════════════════════ */
-  .about-grid {
-    display: flex;
-    gap: 1.75rem;
-    align-items: flex-start;
+  .editorial-split {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
   }
 
-  .about-bar {
-    flex-shrink: 0;
-    width: 2px;
-    min-height: 100px;
-    align-self: stretch;
-    background: var(--sage-lt);
+  .about-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 720px;
   }
 
   .about-body p {
-    font-size: 0.98rem;
-    line-height: 1.85;
-    color: var(--ink-2);
-    margin-bottom: 1rem;
-  }
-  .about-body p:last-child { margin-bottom: 0; }
-
-  /* ═══════════════════════════════════════════════════
-     WORK EXPERIENCE — CI PIPELINE & TECHNICAL RIGOR
-  ═══════════════════════════════════════════════════ */
-  .pipeline-header {
-    display: grid;
-    grid-template-columns: 80px 1fr 200px;
-    gap: 1rem;
-    padding: .4rem 1.2rem;
-    background: var(--cream-2);
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    margin-bottom: .85rem;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.3vw, 1.12rem);
+    line-height: 1.8;
+    color: var(--ink-muted);
   }
 
-  .ph-label {
-    font-size: .6rem;
-    font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--dust);
-  }
-  .ph-label--dur { text-align: right; }
-
-  .pipeline-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .pipe-card {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: #fff;
-    padding: 1.25rem 1.4rem;
-    transition: border-color .2s, box-shadow .2s;
-    gap: 1rem;
-  }
-
-  .pipe-card:hover {
-    border-color: var(--sage-lt);
-    box-shadow: 0 4px 20px rgba(95,158,132,.08);
-  }
-
-  .pipe-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .pipe-left {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    flex: 1;
-    min-width: 250px;
-  }
-
-  .pipe-status {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    font-size: .65rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  .pipe-status--pass {
-    background: #dcf5eb;
-    color: var(--sage);
-    border: 1px solid #b8e8d2;
-  }
-
-  .pipe-logo {
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-    object-fit: contain;
-    border: 1px solid var(--rule);
-    background: #fff;
-    padding: 2px;
-    flex-shrink: 0;
-  }
-
-  .pipe-body {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .pipe-title-row {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-    flex-wrap: wrap;
-  }
-
-  .pipe-role {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1rem;
-    font-weight: 700;
+  .about-body p:first-child {
     color: var(--ink);
-    line-height: 1.3;
-  }
-
-  .pipe-company {
-    font-size: .75rem;
-    color: var(--sky);
-    font-weight: 500;
-    display: block;
-    margin-top: .1rem;
-  }
-
-  .pipe-right {
-    display: flex;
-    flex-direction: column;
-    gap: .35rem;
-    align-items: flex-end;
-    flex-shrink: 0;
-    min-width: 160px;
-  }
-
-  .pipe-bar-wrap {
-    width: 100%;
-    height: 5px;
-    background: var(--cream-2);
-    border-radius: 99px;
-    overflow: hidden;
-  }
-
-  .pipe-bar {
-    height: 100%;
-    width: var(--fill);
-    background: var(--sage);
-    border-radius: 99px;
-    opacity: .8;
-    transition: opacity .2s;
-    animation: bar-grow .9s cubic-bezier(.25,.46,.45,.94) both;
-    animation-delay: .3s;
-  }
-
-  @keyframes bar-grow {
-    from { width: 0; }
-    to   { width: var(--fill); }
-  }
-
-  .pipe-range {
-    font-size: .65rem;
-    color: var(--dust);
-    letter-spacing: .03em;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .pipe-bullets {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    border-top: 1px dashed var(--rule);
-    padding-top: 0.85rem;
-  }
-
-  .pipe-bullets li {
-    position: relative;
-    padding-left: 1.2rem;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    color: var(--ink-2);
-  }
-
-  .pipe-bullets li::before {
-    content: "•";
-    position: absolute;
-    left: 0.25rem;
-    color: var(--sage);
-    font-size: 1.1rem;
-    line-height: 1.3;
+    font-size: clamp(1.12rem, 1.55vw, 1.32rem);
+    line-height: 1.65;
+    font-weight: 400;
   }
 
   /* ═══════════════════════════════════════════════════
-     PORTFOLIO SECTION
+     02 / WORK EXPERIENCE — EDITORIAL LEDGER
   ═══════════════════════════════════════════════════ */
-  .portfolio-section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 2rem;
-  }
-
-  .portfolio-view-all {
-    font-size: .75rem;
-    font-weight: 700;
-    color: var(--rose);
-    text-decoration: none;
-    letter-spacing: .02em;
-    white-space: nowrap;
-    transition: opacity .2s, transform .2s;
-    display: inline-block;
-  }
-  .portfolio-view-all:hover { opacity: .7; transform: translateX(3px); }
-
-  .portfolio-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
-
-  .project-card {
-    background: #fff;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    overflow: hidden;
+  .exp-ledger {
     display: flex;
     flex-direction: column;
-    transition: transform .2s, box-shadow .2s, border-color .2s;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: hpFadeUp .5s ease forwards;
-    animation-delay: var(--card-delay, 0ms);
+    gap: clamp(2.5rem, 4.5vw, 3.75rem);
   }
 
-  .project-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--sage-lt);
-    box-shadow: 0 8px 24px rgba(95,158,132,.08);
+  .exp-entry {
+    display: grid;
+    grid-template-columns: minmax(220px, 4fr) minmax(0, 8fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1.75rem, 3vw, 2.75rem);
+    background: var(--paper);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .project-card__image-wrap {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--cream-2);
-    border-bottom: 1px solid var(--rule);
+  .exp-entry:hover {
+    transform: translateX(6px);
   }
 
-  .project-card__image {
-    width: 100%;
-    height: 100%;
+  .exp-entry__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .exp-range {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ultramarine);
+  }
+
+  .exp-org {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .exp-logo {
+    width: 36px;
+    height: 36px;
     object-fit: cover;
-    transition: transform .3s ease;
+    flex-shrink: 0;
   }
 
-  .project-card:hover .project-card__image {
-    transform: scale(1.03);
+  .exp-company {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
   }
 
-  .project-card__category {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--sage);
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid var(--rule);
-    padding: 0.25rem 0.6rem;
-    border-radius: 99px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-    z-index: 1;
+  .exp-bar-wrap {
+    width: 100%;
+    max-width: 160px;
+    height: 4px;
+    background: var(--steel-tint);
+    margin-top: 0.25rem;
   }
 
-  .project-card__content {
-    padding: 1.25rem;
+  .exp-bar {
+    width: var(--fill, 50%);
+    height: 100%;
+    background: var(--ultramarine);
+  }
+
+  .exp-role {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+
+  .exp-bullets {
+    list-style: none;
     display: flex;
     flex-direction: column;
-    flex: 1;
+    gap: 0.7rem;
   }
 
-  .project-card__title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 0.5rem;
-    line-height: 1.3;
+  .exp-bullets li {
+    position: relative;
+    padding-left: 1.25rem;
+    font-size: 0.94rem;
+    line-height: 1.68;
+    color: var(--ink-muted);
   }
 
-  .project-card__desc {
-    font-size: 0.82rem;
-    color: var(--ink-2);
-    line-height: 1.6;
-    margin-bottom: 1rem;
-    flex: 1;
+  .exp-bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 6px;
+    height: 2px;
+    background: var(--ultramarine);
   }
 
-  .project-card__tags {
+  /* ═══════════════════════════════════════════════════
+     03 / FEATURED ML PROJECTS — EDITORIAL SPREADS
+  ═══════════════════════════════════════════════════ */
+  .project-spreads {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-bottom: 1rem;
+    flex-direction: column;
+    gap: clamp(4.5rem, 8vw, 7rem);
   }
 
-  .project-card__tag {
-    font-size: 0.62rem;
-    font-weight: 500;
-    color: var(--ink-2);
-    background: var(--cream-2);
-    border: 1px solid var(--rule);
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
-  }
-
-  .project-card__links {
-    display: flex;
-    gap: 1rem;
-    border-top: 1px solid var(--rule);
-    padding-top: 0.75rem;
-    margin-top: auto;
-  }
-
-  .project-card__link {
-    display: inline-flex;
+  .project-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2rem, 5vw, 4.75rem);
     align-items: center;
-    gap: 0.35rem;
+  }
+
+  .project-spread--flipped .project-spread__art {
+    order: 2;
+  }
+
+  .project-spread--flipped .project-spread__body {
+    order: 1;
+  }
+
+  .project-spread__art {
+    overflow: hidden;
+    background: var(--paper-tint);
+  }
+
+  .project-spread__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .project-spread__kicker-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .project-spread__num {
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 600;
-    color: var(--dust);
-    text-decoration: none;
-    transition: color 0.15s;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 0.2rem 0.55rem;
   }
 
-  .project-card__link:hover { color: var(--sage); }
+  .project-spread__category {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ultramarine);
+  }
+
+  .project-spread__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 2.8vw, 2.45rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .project-spread__desc {
+    font-size: 0.98rem;
+    line-height: 1.72;
+    color: var(--ink-muted);
+  }
+
+  .project-spread__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+
+  .mono-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    background: var(--steel-tint);
+    padding: 0.28rem 0.65rem;
+  }
+
+  .project-spread__links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.65rem;
+  }
+
+  .editorial-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--paper-tint);
+    padding: 0.7rem 1.25rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .editorial-action:hover {
+    background: var(--steel);
+    transform: translateY(-2px);
+  }
+
+  .editorial-action--primary {
+    background: var(--ultramarine);
+    color: var(--paper);
+  }
+
+  .editorial-action--primary:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 
   .link-icon {
     width: 14px;
     height: 14px;
+    flex-shrink: 0;
   }
 
-  /* Side Projects Banner */
-  .side-projects-banner {
-    margin-top: 2rem;
-    background: #fff;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    padding: 1.3rem 1.6rem;
+  /* Side Projects Ink Architectural Block */
+  .side-feature {
+    margin-top: clamp(4.5rem, 8vw, 6.5rem);
+    background: var(--ink);
+    color: var(--paper);
+    padding: clamp(2rem, 4.5vw, 3.5rem);
     display: flex;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: center;
-    gap: 1.5rem;
+    gap: 2.5rem;
     flex-wrap: wrap;
+  }
+
+  .side-feature__content {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
   }
 
   .side-badge {
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    display: inline-block;
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--peach);
+    color: var(--ink);
+    background: var(--citron);
+    padding: 0.28rem 0.7rem;
   }
 
   .side-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--ink);
-    margin: 0.2rem 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--paper);
+    line-height: 1.1;
   }
 
   .side-desc {
-    font-size: 0.82rem;
-    color: var(--ink-2);
-    line-height: 1.5;
-    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--paper-muted);
   }
 
-  .side-projects-banner__actions {
+  .side-feature__actions {
     display: flex;
-    gap: 0.75rem;
     align-items: center;
+    gap: 0.85rem;
     flex-wrap: wrap;
   }
 
-  .side-link-btn {
-    font-size: 0.74rem;
-    font-weight: 600;
-    padding: 0.45rem 0.85rem;
-    border-radius: 8px;
+  .side-btn {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     text-decoration: none;
-    border: 1px solid var(--rule);
-    color: var(--ink-2);
-    background: var(--cream-2);
-    transition: all .2s;
-    white-space: nowrap;
+    padding: 0.85rem 1.4rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   }
 
-  .side-link-btn:hover {
-    border-color: var(--sage);
-    color: var(--sage);
-    background: #fff;
+  .side-btn--primary {
+    background: var(--paper);
+    color: var(--ink);
   }
 
-  .side-link-btn--primary {
-    background: var(--sage);
-    color: #fff;
-    border-color: var(--sage);
-  }
-  .side-link-btn--primary:hover {
-    background: #4e856f;
-    color: #fff;
-    border-color: #4e856f;
+  .side-btn--primary:hover {
+    background: var(--ultramarine);
+    color: var(--paper);
+    transform: translateY(-2px);
   }
 
-  .section--stack { overflow: hidden; }
+  .side-btn--secondary {
+    background: rgba(183, 197, 215, 0.16);
+    color: var(--paper);
+  }
 
-  /* Marquee stack ticker */
+  .side-btn--secondary:hover {
+    background: var(--steel);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     04 / TECH STACK — MARQUEE
+  ═══════════════════════════════════════════════════ */
   .marquee-wrap {
     display: flex;
     flex-direction: column;
-    gap: .75rem;
-    margin: 0 -2rem;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    gap: 1rem;
+    overflow: hidden;
+    margin: 0 calc(var(--gutter) * -1);
   }
 
   .marquee {
@@ -1383,621 +1344,616 @@ const folderLabels: Record<string, string> = {
 
   .marquee__track {
     display: flex;
-    gap: .75rem;
+    gap: 0.85rem;
     width: max-content;
   }
 
   .marquee__track--left {
-    animation: scroll-left 30s linear infinite;
+    animation: marqueeLeft 38s linear infinite;
   }
 
   .marquee__track--right {
-    animation: scroll-right 34s linear infinite;
+    animation: marqueeRight 42s linear infinite;
   }
 
-  .section--stack:hover .marquee__track {
+  .marquee:hover .marquee__track {
     animation-play-state: paused;
   }
 
-  @keyframes scroll-left {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+  @keyframes marqueeLeft {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
   }
 
-  @keyframes scroll-right {
-    0%   { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
+  @keyframes marqueeRight {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
   }
 
-  .tech-pill {
-    display: flex;
+  .tech-chip {
+    display: inline-flex;
     align-items: center;
-    gap: .5rem;
-    padding: .45rem .85rem;
-    background: #fff;
-    border: 1px solid var(--rule);
-    border-radius: 100px;
+    gap: 0.65rem;
+    background: var(--paper);
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink);
     white-space: nowrap;
-    cursor: default;
-    transition: border-color .2s, background .2s;
     flex-shrink: 0;
   }
 
-  .tech-pill:hover {
-    border-color: var(--sage);
-    background: #f0f7f4;
-  }
-
-  .tech-pill img {
+  .tech-chip img {
     width: 18px;
     height: 18px;
     object-fit: contain;
-    display: block;
     flex-shrink: 0;
-  }
-
-  .tech-pill span {
-    font-size: .75rem;
-    font-weight: 500;
-    color: var(--ink-2);
-    letter-spacing: .01em;
   }
 
   /* ═══════════════════════════════════════════════════
-     WRITING / LATEST POSTS
+     05 / WRITING — EDITORIAL PUBLICATION INDEX
   ═══════════════════════════════════════════════════ */
-  .blog-section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .blog-view-all {
-    font-size: .75rem;
-    font-weight: 700;
-    color: var(--sage);
-    text-decoration: none;
-    letter-spacing: .02em;
-    white-space: nowrap;
-    transition: opacity .2s, transform .2s;
-    display: inline-block;
-  }
-  .blog-view-all:hover { opacity: .7; transform: translateX(3px); }
-
   .home-post-list {
     list-style: none;
-    padding: 0;
-    margin: 0;
     display: flex;
     flex-direction: column;
-    gap: .5rem;
+    gap: 1.25rem;
   }
-
-  .home-post-card {
-    opacity: 0;
-    transform: translateY(10px);
-    animation: hpFadeUp .4s ease forwards;
-    animation-delay: var(--card-delay, 0ms);
-  }
-  @keyframes hpFadeUp { to { opacity: 1; transform: none; } }
 
   .home-post-link {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+    display: grid;
+    grid-template-columns: minmax(170px, 3fr) minmax(0, 8fr) auto;
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: start;
+    padding: clamp(1.5rem, 2.8vw, 2.25rem);
+    background: var(--paper-tint);
     text-decoration: none;
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    padding: .65rem 1rem;
-    background: #fff;
-    transition: border-color .2s, box-shadow .2s, transform .2s;
-    will-change: transform;
-  }
-  .home-post-link:hover {
-    border-color: var(--sage-lt);
-    box-shadow: 0 4px 16px rgba(0,0,0,.05);
-    transform: translateY(-1px);
+    transition: background-color 0.25s ease, transform 0.25s ease;
   }
 
-  .home-post-left {
-    flex: 1;
-    min-width: 0;
+  .home-post-link:hover {
+    background: var(--steel-tint);
+    transform: translateX(6px);
+  }
+
+  .home-post-meta {
     display: flex;
-    align-items: center;
-    gap: .65rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
   }
 
   .home-post-tag {
-    display: inline-flex;
-    flex-shrink: 0;
-    font-size: .55rem;
-    font-weight: 700;
-    letter-spacing: .16em;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding: .12rem .5rem;
-    border-radius: 99px;
-    border: 1px solid;
-  }
-
-  .home-post-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--ink);
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .home-post-desc { display: none; }
-
-  .home-post-right {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: .65rem;
-    flex-shrink: 0;
+    color: var(--paper);
+    background: var(--ultramarine);
+    padding: 0.2rem 0.55rem;
   }
 
   .home-post-date,
   .home-post-rt {
-    font-size: .7rem;
-    color: var(--dust);
-    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-subtle);
+  }
+
+  .home-post-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 0.55rem;
+  }
+
+  .home-post-desc {
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
   }
 
   .home-post-arrow {
-    font-size: .8rem;
-    color: var(--rule);
-    transition: color .2s, transform .2s;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    color: var(--ultramarine);
+    align-self: center;
+    transition: transform 0.25s ease;
   }
+
   .home-post-link:hover .home-post-arrow {
-    color: var(--sage);
-    transform: translateX(3px);
+    transform: translateX(6px);
   }
 
   /* ═══════════════════════════════════════════════════
-     FEATURED GITHUB REPOSITORIES
+     06 / GITHUB & FEATURED REPOSITORIES
   ═══════════════════════════════════════════════════ */
+  .gh-block {
+    margin-bottom: clamp(2.5rem, 4.5vw, 4rem);
+  }
+
   .featured-gh-kicker {
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--ink-2);
-    margin-bottom: 1.25rem;
+    color: var(--ultramarine);
+    margin-bottom: 1.5rem;
   }
 
   .gh-repos-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
   }
 
-  .gh-repo-card {
-    background: #fff;
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    padding: 1.15rem;
-    text-decoration: none;
+  .gh-repo-entry {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    transition: border-color .2s, box-shadow .2s, transform .2s;
+    gap: 1rem;
+    padding: clamp(1.75rem, 3vw, 2.5rem);
+    background: var(--paper);
+    text-decoration: none;
+    transition: background-color 0.25s ease, transform 0.25s ease;
   }
 
-  .gh-repo-card:hover {
-    border-color: var(--sage-lt);
-    box-shadow: 0 4px 16px rgba(95,158,132,.08);
-    transform: translateY(-2px);
+  .gh-repo-entry:hover {
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateY(-4px);
   }
 
   .gh-repo-head {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
   }
 
   .gh-repo-kind {
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--sky);
+    color: var(--ultramarine);
   }
 
-  .gh-ext-icon {
-    width: 14px;
-    height: 14px;
-    stroke: var(--dust);
-    transition: stroke .2s;
+  .gh-repo-entry:hover .gh-repo-kind {
+    color: var(--steel);
   }
 
-  .gh-repo-card:hover .gh-ext-icon {
-    stroke: var(--sage);
+  .gh-repo-arrow {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--ink-subtle);
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .gh-repo-entry:hover .gh-repo-arrow {
+    color: var(--paper);
+    transform: translate(3px, -3px);
   }
 
   .gh-repo-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
     color: var(--ink);
-    margin: 0;
-    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .gh-repo-entry:hover .gh-repo-title {
+    color: var(--paper);
   }
 
   .gh-repo-desc {
-    font-size: 0.78rem;
-    color: var(--ink-2);
-    line-height: 1.55;
-    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
     flex: 1;
+  }
+
+  .gh-repo-entry:hover .gh-repo-desc {
+    color: var(--paper-muted);
   }
 
   .gh-repo-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-top: 0.4rem;
+    gap: 0.45rem;
+    margin-top: 0.5rem;
   }
 
   .gh-repo-tags span {
-    font-size: 0.6rem;
-    font-weight: 600;
-    color: var(--dust);
-    background: var(--cream-2);
-    border: 1px solid var(--rule);
-    padding: 0.12rem 0.45rem;
-    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink);
+    background: var(--steel-tint);
+    padding: 0.22rem 0.6rem;
+  }
+
+  .gh-repo-entry:hover .gh-repo-tags span {
+    background: rgba(183, 197, 215, 0.18);
+    color: var(--paper);
   }
 
   /* ═══════════════════════════════════════════════════
-     EDUCATION
+     07 / EDUCATION
   ═══════════════════════════════════════════════════ */
-  .edu-list { display: flex; flex-direction: column; gap: .6rem; }
+  .edu-split {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .edu-split__lead .section-head {
+    margin-bottom: 0;
+  }
+
+  .editorial-split__lead :global(.about-gen-art) {
+    margin-top: 2.5rem;
+    max-width: 280px;
+  }
+
+  .edu-split__lead :global(.edu-gen-art) {
+    margin-top: 2rem;
+    max-width: 340px;
+  }
+
+  .edu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
 
   .edu-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    gap: clamp(1.25rem, 3vw, 3rem);
     align-items: center;
-    gap: 1.1rem;
-    padding: 1rem 1.15rem;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: #fff;
-    transition: border-color .2s, background .2s;
+    padding: clamp(1.75rem, 3vw, 2.5rem);
+    background: var(--paper-tint);
   }
 
-  .edu-item:hover {
-    border-color: var(--sage-lt);
-    background: #f5fbf8;
+  .edu-degree-mark {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 3.2vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--ultramarine);
+    line-height: 1;
   }
 
-  .edu-badge {
-    flex-shrink: 0;
-    font-size: .6rem;
-    font-weight: 800;
-    letter-spacing: .1em;
-    padding: .3rem .5rem;
-    border-radius: 5px;
-    text-transform: uppercase;
-    min-width: 36px;
-    text-align: center;
-  }
-
-  .edu-badge--msc {
-    background: #e8f0f7;
-    color: var(--sky);
-    border: 1px solid #c5ddef;
-  }
-
-  .edu-badge--bsc {
-    background: #e8f5ef;
-    color: var(--sage);
-    border: 1px solid #c0e0d2;
+  .edu-degree-mark--secondary {
+    color: var(--ink);
   }
 
   .edu-body {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: .15rem;
-    min-width: 0;
+    gap: 0.35rem;
   }
 
   .edu-degree {
-    font-family: 'Outfit', sans-serif;
-    font-size: .95rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
     color: var(--ink);
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   .edu-field {
-    font-size: .75rem;
-    color: var(--mauve);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ultramarine);
   }
 
   .edu-school {
-    font-size: .7rem;
-    color: var(--dust);
-    margin-top: .1rem;
+    font-size: 0.94rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
   }
 
   .edu-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: .35rem;
-    flex-shrink: 0;
+    gap: 0.55rem;
   }
 
   .edu-years {
-    font-size: .68rem;
-    color: var(--peach);
-    font-weight: 600;
-    letter-spacing: .03em;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
     white-space: nowrap;
   }
 
   .edu-status {
-    font-size: .6rem;
-    font-weight: 700;
-    letter-spacing: .1em;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: .2rem .5rem;
-    border-radius: 99px;
-    white-space: nowrap;
+    padding: 0.25rem 0.65rem;
   }
 
   .edu-status--active {
-    background: #dcf5eb;
-    color: var(--sage);
-    border: 1px solid #b8e8d2;
-    animation: pulse-active 2.5s ease-in-out infinite;
+    background: var(--citron);
+    color: var(--ink);
   }
 
   .edu-status--done {
-    background: var(--cream-2);
-    color: var(--dust);
-    border: 1px solid var(--rule);
-  }
-
-  @keyframes pulse-active {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: .6; }
+    background: var(--steel-tint);
+    color: var(--ink-muted);
   }
 
   /* ═══════════════════════════════════════════════════
-     TERMINAL CERTS
+     08 / CREDENTIALS & MEMBERSHIPS (INK BAND)
   ═══════════════════════════════════════════════════ */
-  .section--terminal { }
-
-  .term-bar {
+  .term-header {
     display: flex;
     align-items: center;
-    gap: .45rem;
-    background: #E8E2DB;
-    border: 1px solid var(--rule);
-    border-bottom: none;
-    border-radius: 8px 8px 0 0;
-    padding: .6rem 1rem;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
   }
 
-  .term-dot {
-    display: inline-block;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    flex-shrink: 0;
+  .term-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
   }
 
   .term-filename {
-    flex: 1;
-    text-align: center;
-    font-size: .7rem;
-    font-family: 'Courier New', monospace;
-    color: var(--dust);
-    letter-spacing: .04em;
-    margin-right: 36px;
-  }
-
-  .term-body {
-    background: #FDFCFA;
-    border: 1px solid var(--rule);
-    border-radius: 0 0 8px 8px;
-    padding: 1.1rem 1.4rem;
-    font-family: 'Courier New', monospace;
-    font-size: .8rem;
-    line-height: 1.9;
-    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--paper);
   }
 
   .term-prompt {
-    margin-bottom: .35rem;
-    white-space: nowrap;
-    user-select: none;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--paper-subtle);
   }
 
-  .term-user   { color: var(--sage); font-weight: 700; }
-  .term-at     { color: var(--dust); }
-  .term-host   { color: var(--sky); font-weight: 700; }
-  .term-symbol { color: var(--dust); }
-  .term-cmd    { color: var(--ink); }
+  .term-user { color: var(--steel); }
+  .term-at   { color: var(--paper-subtle); }
+  .term-host { color: var(--ultramarine); }
+  .term-cmd  { color: var(--paper); }
+
+  .term-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
 
   .log-line {
-    display: flex;
+    display: grid;
+    grid-template-columns: 78px 64px minmax(0, 1fr) 150px 130px;
+    gap: 1.25rem;
     align-items: baseline;
-    gap: .7rem;
-    padding: .1rem .4rem;
-    border-radius: 4px;
-    cursor: default;
-    transition: background .15s;
-    flex-wrap: wrap;
+    padding: 0.85rem 1rem;
+    background: rgba(241, 240, 233, 0.04);
+    transition: background-color 0.2s ease;
   }
 
   .log-line:hover {
-    background: rgba(95, 158, 132, 0.08);
+    background: rgba(183, 197, 215, 0.12);
   }
 
   .log-ts {
-    color: var(--dust);
-    flex-shrink: 0;
-    letter-spacing: .04em;
-    font-size: .72rem;
+    color: var(--paper-subtle);
+    font-size: 0.76rem;
   }
 
   .log-lvl {
-    background: var(--sage);
-    color: #fff;
-    font-size: .62rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    padding: .05rem .35rem;
-    border-radius: 3px;
-    flex-shrink: 0;
-    align-self: center;
+    display: inline-block;
+    text-align: center;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 0.16rem 0.45rem;
+    background: var(--ultramarine);
+    color: var(--paper);
+  }
+
+  .log-lvl--memb {
+    background: var(--steel);
+    color: var(--ink);
   }
 
   .log-msg {
-    color: var(--ink);
-    font-weight: 600;
-    flex: 1;
-    min-width: 200px;
-  }
-
-  .log-src {
-    color: var(--mauve);
-    font-size: .72rem;
-    flex-shrink: 0;
-  }
-
-  .log-id {
-    color: var(--dust);
-    font-size: .68rem;
-    letter-spacing: .06em;
-    flex-shrink: 0;
-    opacity: .7;
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 500;
   }
 
   .log-details {
-    color: var(--dust);
+    color: var(--paper-subtle);
     font-weight: 400;
-    font-size: .72rem;
-    margin-left: .2rem;
+  }
+
+  .log-src {
+    color: var(--steel);
+    font-size: 0.76rem;
+    text-align: right;
+  }
+
+  .log-id {
+    color: var(--paper-subtle);
+    font-size: 0.74rem;
+    text-align: right;
   }
 
   .term-link {
+    color: var(--steel);
     text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: color .15s;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
   }
 
-  .term-link:hover { color: var(--sage); }
+  .term-link:hover {
+    color: var(--paper);
+  }
 
   .term-cursor-line {
-    margin-top: .2rem;
-    color: var(--dust);
-    user-select: none;
+    margin-top: 1.25rem;
+    padding-left: 1rem;
+    color: var(--steel);
   }
 
   .term-cursor {
-    color: var(--sage);
-    animation: blink .9s step-end infinite;
+    display: inline-block;
+    animation: blink 1.1s steps(2, start) infinite;
   }
 
   @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0; }
+    to { opacity: 0; }
   }
 
   /* ═══════════════════════════════════════════════════
-     RESPONSIVE — TABLET  (≤ 900px)
+     RESPONSIVE — TABLET (≤ 960px)
   ═══════════════════════════════════════════════════ */
-  @media (max-width: 900px) {
-    .hero {
+  @media (max-width: 960px) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .hero__art {
+      max-width: 440px;
+      justify-self: start;
+    }
+
+    .editorial-split,
+    .edu-split,
+    .exp-entry,
+    .project-spread {
       grid-template-columns: 1fr;
     }
-    .hero__panel {
-      padding: 4rem 2.5rem 3rem;
-      border-right: none;
-      border-bottom: 1px solid var(--rule);
-      min-height: auto;
+
+    .project-spread--flipped .project-spread__art,
+    .project-spread--flipped .project-spread__body {
+      order: initial;
     }
-    .hero__canvas-spacer { display: none; }
 
-    .section { padding: 3rem 1.75rem; }
-    .hero__name { font-size: clamp(2.4rem, 7vw, 3.5rem); }
-
-    .pipeline-header { display: none; }
-
-    .gh-repos-grid { grid-template-columns: 1fr; }
-    .portfolio-grid { grid-template-columns: 1fr; }
-    .marquee-wrap { margin: 0 -1.75rem; }
-
-    .term-body { font-size: .78rem; }
-    .log-id { display: none; }
-  }
-
-  /* ═══════════════════════════════════════════════════
-     RESPONSIVE — MOBILE  (≤ 600px)
-  ═══════════════════════════════════════════════════ */
-  @media (max-width: 600px) {
-    .hero__panel {
-      padding: 3rem 1.25rem 2.5rem;
+    .home-post-link {
+      grid-template-columns: 1fr auto;
     }
-    .hero__name { font-size: clamp(2rem, 10vw, 3rem); }
-    .hero__bio { font-size: .88rem; }
-    .hero__msc { font-size: .75rem; }
-    .hero__socials { gap: .5rem; }
-    .social-btn { width: 34px; height: 34px; }
 
-    .section { padding: 2.5rem 1.25rem; }
-    .section-kicker { font-size: .7rem; }
-    .section-sub { font-size: .85rem; }
+    .home-post-meta {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
 
-    .about-grid { flex-direction: column; }
-    .about-bar { width: 100%; height: 2px; min-height: 0; align-self: auto; }
-
-    .pipe-card { padding: 1rem; }
-    .pipe-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-    .pipe-right { align-items: flex-start; width: 100%; }
-
-    .side-projects-banner {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1rem;
-      padding: 1.15rem;
+    .gh-repos-grid {
+      grid-template-columns: 1fr;
     }
 
     .edu-item {
-      flex-wrap: wrap;
-      gap: .75rem;
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
-    .edu-meta { align-items: flex-start; width: 100%; flex-direction: row; gap: .5rem; }
 
-    .term-body {
-      font-size: .72rem;
-      min-width: 500px;
+    .edu-meta {
+      align-items: flex-start;
+      flex-direction: row;
+      align-items: center;
+      gap: 1rem;
     }
-    .term-bar { flex-wrap: wrap; }
-    .section--terminal { overflow-x: auto; }
 
-    .marquee__track--left  { animation-duration: 22s; }
-    .marquee__track--right { animation-duration: 26s; }
-    .marquee-wrap { margin: 0 -1.25rem; }
+    .log-line {
+      grid-template-columns: 72px 58px minmax(0, 1fr);
+      gap: 0.65rem 1rem;
+    }
+
+    .log-src,
+    .log-id {
+      grid-column: 3;
+      text-align: left;
+    }
   }
 
+  /* ═══════════════════════════════════════════════════
+     RESPONSIVE — MOBILE (≤ 600px)
+  ═══════════════════════════════════════════════════ */
+  @media (max-width: 600px) {
+    .hero__identity {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .hero__art {
+      max-width: 100%;
+    }
+
+    .editorial-split__lead :global(.about-gen-art) {
+      max-width: 220px;
+    }
+
+    .hero__cta {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .side-feature {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .side-feature__actions {
+      width: 100%;
+    }
+
+    .side-btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .marquee__track--left  { animation-duration: 24s; }
+    .marquee__track--right { animation-duration: 28s; }
+
+    .log-line {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+
+    .log-lvl {
+      justify-self: start;
+    }
+
+    .log-src,
+    .log-id {
+      grid-column: 1;
+    }
+  }
 </style>
 
 <script>
-  /* Scroll reveal */
   const obs = new IntersectionObserver(
     entries => entries.forEach(e => {
       if (e.isIntersecting) {
@@ -2005,7 +1961,7 @@ const folderLabels: Record<string, string> = {
         obs.unobserve(e.target);
       }
     }),
-    { threshold: 0.07, rootMargin: '0px 0px -30px 0px' }
+    { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
   );
   document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 </script>

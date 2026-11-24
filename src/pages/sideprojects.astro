@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ArtCompositions from '../components/ArtCompositions.astro';
 const playStoreUrl = "https://play.google.com/store/apps/details?id=com.vlufire.snakein";
 ---
 
@@ -16,31 +17,26 @@ const playStoreUrl = "https://play.google.com/store/apps/details?id=com.vlufire.
     </nav>
 
     <header class="lab-title">
+      <span class="page-index">Experiments</span>
       <h1>Side Projects</h1>
     </header>
 
-    <!-- THE card -->
-    <div class="feature-card" id="feature-card">
-
-      <!-- Dark editorial top -->
-      <div class="card-hero">
-        <div class="pixel-grid" aria-hidden="true"></div>
-        <span class="bg-num" aria-hidden="true">01</span>
-
-        <img src="/snake-icon.webp" alt="" class="hero-icon" aria-hidden="true" />
-
-        <div class="hero-text">
-          <span class="hero-eyebrow">Mobile · Flutter · Android</span>
-          <h2 class="hero-title">Snake<br/><em>Minimalist</em><br/>Game</h2>
-        </div>
-
-        <span class="hero-badge">
-          <span class="live-dot"></span> Live on Google Play
-        </span>
+    <!-- Editorial Feature Spread -->
+    <article class="side-spread" id="feature-card">
+      <div class="side-spread__art">
+        <ArtCompositions variant="snake-game" idPrefix="side" />
       </div>
 
-      <!-- Light content bottom -->
-      <div class="card-body">
+      <div class="side-spread__body">
+        <div class="side-spread__meta">
+          <span class="hero-eyebrow">Mobile · Flutter · Android</span>
+          <span class="hero-badge">
+            <span class="live-dot"></span> Live on Google Play
+          </span>
+        </div>
+
+        <h2 class="hero-title">Snake<br /><em>Minimalist</em><br />Game</h2>
+
         <p class="card-desc">
           A clean reinterpretation of the classic Snake game. No distractions,
           no intrusive ads — just pure, focused gameplay with intuitive touch controls
@@ -54,7 +50,7 @@ const playStoreUrl = "https://play.google.com/store/apps/details?id=com.vlufire.
             rel="noopener noreferrer"
             class="btn-play"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
               <path d="M3.18 23.76A2.4 2.4 0 0 1 2 21.6V2.4A2.4 2.4 0 0 1 3.18.24L14.4 12 3.18 23.76zm2.64-1.02L19.2 14.4l-2.88-2.88-10.5 11.22zm14.16-8.34A2.37 2.37 0 0 1 21 12a2.37 2.37 0 0 1-1.02 1.98L17.52 15 14.4 12l3.12-3 2.46 1.38zM5.82 1.26 16.32 9.6 13.44 12.48 2.82 1.26z"/>
             </svg>
             Google Play Store
@@ -65,296 +61,231 @@ const playStoreUrl = "https://play.google.com/store/apps/details?id=com.vlufire.
           </a>
         </div>
       </div>
-
-    </div>
+    </article>
 
     <div class="next-slot">
-      <span>02</span>
+      <span class="next-num">02</span>
       <span class="next-text">Next project in the works...</span>
     </div>
 
   </div>
 </Layout>
 
-<script>
-  const card = document.getElementById('feature-card');
-  if (card) {
-    card.addEventListener('mousemove', (e) => {
-      const r = card.getBoundingClientRect();
-      const dx = ((e.clientX - r.left) / r.width  - .5) * 2;
-      const dy = ((e.clientY - r.top)  / r.height - .5) * 2;
-      card.style.transform = `perspective(1000px) rotateX(${-dy * 3}deg) rotateY(${dx * 5}deg)`;
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.transition = 'transform .5s ease';
-      card.style.transform  = 'none';
-      setTimeout(() => card.style.transition = '', 500);
-    });
-    card.addEventListener('mouseenter', () => card.style.transition = 'transform .1s ease');
-  }
-</script>
-
 <style>
   .lab {
-    max-width: 680px;
+    max-width: var(--container-max);
     margin: 0 auto;
-    padding: 2.5rem 2rem 5rem;
-    font-family: 'Inter', sans-serif;
+    padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(5rem, 8vw, 8rem);
   }
 
-  /* Top nav */
   .breadcrumb {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .bc-link {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ultramarine);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .bc-link:hover {
+    color: var(--ink);
+  }
+
+  .lab-meta {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--steel-tint);
+    padding: 0.3rem 0.75rem;
+  }
+
+  .lab-title {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .page-index {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ultramarine);
+    margin-bottom: 0.85rem;
+  }
+
+  .lab-title h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 6vw, 5.2rem);
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+
+  /* Editorial Feature Spread */
+  .side-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    background: var(--ink);
+    color: var(--paper);
     margin-bottom: 2rem;
   }
-  .bc-link {
-    font-size: .75rem;
-    color: var(--sage);
-    text-decoration: none;
-    transition: opacity .2s;
-  }
-  .bc-link:hover { opacity: .7; }
-  .lab-meta {
-    font-size: .62rem;
-    font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--dust);
-    border: 1px solid var(--rule);
-    padding: .2rem .6rem;
-    border-radius: 99px;
-  }
 
-  /* Section title */
-  .lab-title {
-    margin-bottom: 1.5rem;
-  }
-  .lab-title h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 900;
-    color: var(--ink);
-    letter-spacing: -0.04em;
-  }
-
-  /* ══════════════════════════════════
-     FEATURE CARD
-  ══════════════════════════════════ */
-  .feature-card {
-    border-radius: 20px;
+  .side-spread__art {
     overflow: hidden;
-    border: 1px solid var(--rule);
-    box-shadow: 0 4px 24px rgba(0,0,0,.06);
-    will-change: transform;
-    transition: box-shadow .3s;
-    margin-bottom: .75rem;
+    display: flex;
+    align-items: stretch;
   }
 
-  .feature-card:hover {
-    box-shadow: 0 16px 56px rgba(0,0,0,.12);
-  }
-
-  /* ── Dark hero zone ── */
-  .card-hero {
-    position: relative;
-    background: #0f1a14;
-    padding: 2.5rem 2rem 2rem;
+  .side-spread__body {
+    padding: clamp(2rem, 4.5vw, 3.75rem);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    overflow: hidden;
-    min-height: 280px;
+    justify-content: center;
+    gap: 1.5rem;
   }
 
-  /* Pixel grid bg */
-  .pixel-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-    background-size: 28px 28px;
-    pointer-events: none;
-  }
-
-  /* Big background number */
-  .bg-num {
-    position: absolute;
-    right: -0.05em;
-    bottom: -0.15em;
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(8rem, 22vw, 14rem);
-    font-weight: 900;
-    color: rgba(255,255,255,.04);
-    line-height: 1;
-    letter-spacing: -0.06em;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  /* App icon */
-  .hero-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: 18px;
-    border: 2px solid rgba(255,255,255,.12);
-    box-shadow: 0 4px 20px rgba(0,0,0,.4);
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Title block */
-  .hero-text {
-    position: relative;
-    z-index: 1;
-    flex: 1;
+  .side-spread__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
   }
 
   .hero-eyebrow {
-    font-size: .62rem;
-    font-weight: 700;
-    letter-spacing: .18em;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255,255,255,.4);
-    display: block;
-    margin-bottom: .6rem;
+    color: var(--steel);
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--citron);
+    padding: 0.28rem 0.7rem;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--ink);
+    flex-shrink: 0;
   }
 
   .hero-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 4rem);
     font-weight: 900;
-    color: #fff;
+    color: var(--paper);
     letter-spacing: -0.04em;
-    line-height: .95;
+    line-height: 0.94;
   }
 
   .hero-title em {
     font-style: normal;
-    color: #7fcba4; /* sage on dark */
-  }
-
-  /* Live badge */
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    font-size: .62rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: #7fcba4;
-    background: rgba(127, 203, 164, .12);
-    border: 1px solid rgba(127, 203, 164, .3);
-    padding: .3rem .75rem;
-    border-radius: 99px;
-    align-self: flex-start;
-    position: relative;
-    z-index: 1;
-  }
-
-  .live-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: #7fcba4;
-    animation: live-pulse 1.8s ease-in-out infinite;
-    flex-shrink: 0;
-  }
-
-  @keyframes live-pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: .3; transform: scale(.7); }
-  }
-
-  /* ── Light content zone ── */
-  .card-body {
-    background: #fff;
-    padding: 1.5rem 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    flex-wrap: wrap;
+    color: var(--steel);
   }
 
   .card-desc {
-    font-size: .88rem;
-    color: var(--ink-2);
-    line-height: 1.7;
-    flex: 1;
-    min-width: 220px;
+    font-size: 0.98rem;
+    color: var(--paper-muted);
+    line-height: 1.75;
   }
 
-  /* Actions */
   .card-actions {
     display: flex;
     align-items: center;
-    gap: .75rem;
-    flex-shrink: 0;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
   }
 
   .btn-play {
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
-    padding: .55rem 1rem;
-    background: #0f1a14;
-    color: #fff;
-    border-radius: 10px;
+    gap: 0.55rem;
+    padding: 0.85rem 1.35rem;
+    background: var(--paper);
+    color: var(--ink);
     text-decoration: none;
-    font-size: .78rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     font-weight: 600;
-    transition: background .2s, transform .15s;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     white-space: nowrap;
   }
 
   .btn-play:hover {
-    background: #7fcba4;
-    color: #0f1a14;
-    transform: translateY(-1px);
+    background: var(--ultramarine);
+    color: var(--paper);
+    transform: translateY(-2px);
   }
 
   .btn-details {
-    font-size: .78rem;
-    color: var(--sage);
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
     text-decoration: none;
-    transition: opacity .2s;
+    transition: color 0.2s ease, transform 0.2s ease;
     white-space: nowrap;
   }
-  .btn-details:hover { opacity: .7; }
 
-  /* Next slot */
+  .btn-details:hover {
+    color: var(--paper);
+    transform: translateX(4px);
+  }
+
   .next-slot {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: .9rem 1.25rem;
-    border: 1px dashed var(--rule);
-    border-radius: 14px;
-    opacity: .35;
+    gap: 1.25rem;
+    padding: 1.5rem 2rem;
+    background: var(--paper-tint);
   }
 
-  .next-slot span:first-child {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--dust);
-    letter-spacing: -0.03em;
+  .next-num {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--ink-subtle);
   }
 
   .next-text {
-    font-size: .72rem;
-    color: var(--dust);
-    font-style: italic;
-    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-subtle);
   }
 
-  @media (max-width: 600px) {
-    .lab { padding: 2rem 1.25rem 4rem; }
-    .card-body { flex-direction: column; align-items: flex-start; }
-    .card-actions { width: 100%; }
+  @media (max-width: 900px) {
+    .side-spread {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

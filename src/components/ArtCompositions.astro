@@ -1,0 +1,482 @@
+---
+export interface Props {
+  variant:
+    | 'hero'
+    | 'vindr-mammo'
+    | 'decision-tree-classifier'
+    | 'speech-ml'
+    | 'llm-serving'
+    | 'snake-game';
+  class?: string;
+  idPrefix?: string;
+}
+
+const { variant, class: className = '', idPrefix = '' } = Astro.props;
+const uid = `${idPrefix ? `${idPrefix}-` : ''}${variant}`;
+
+const round = (n: number) => Number(n.toFixed(2));
+
+/**
+ * Lamé superellipse parametric curve:
+ * x(t) = cx + rx * sign(cos t) * |cos t|^(2/exp)
+ * y(t) = cy + ry * sign(sin t) * |sin t|^(2/exp)
+ */
+function buildSuperellipsePath(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  exp: number,
+  steps = 140
+): string {
+  const pts: string[] = [];
+  const p = 2 / exp;
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    const ct = Math.cos(t);
+    const st = Math.sin(t);
+    const x = cx + rx * Math.sign(ct) * Math.pow(Math.abs(ct), p);
+    const y = cy + ry * Math.sign(st) * Math.pow(Math.abs(st), p);
+    pts.push(`${i === 0 ? 'M' : 'L'}${round(x)} ${round(y)}`);
+  }
+  return pts.join(' ') + ' Z';
+}
+
+const heroSuperellipses =
+  variant === 'hero'
+    ? [
+        { rx: 148, ry: 188, exp: 1.8, stroke: '#252B36', opacity: 0.22 },
+        { rx: 128, ry: 162.5, exp: 2.2, stroke: '#5369A8', opacity: 0.28 },
+        { rx: 108, ry: 137, exp: 2.6, stroke: '#252B36', opacity: 0.32 },
+        { rx: 88, ry: 111.5, exp: 3.0, stroke: '#5369A8', opacity: 0.38 },
+        { rx: 68, ry: 86, exp: 3.4, stroke: '#252B36', opacity: 0.42 },
+      ].map((c) => ({
+        ...c,
+        d: buildSuperellipsePath(426, 268, c.rx, c.ry, c.exp),
+      }))
+    : [];
+---
+
+{variant === 'hero' && (
+  <svg
+    class:list={['art-svg art-svg--hero', className]}
+    viewBox="0 0 640 720"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <defs>
+      <clipPath id={`clip-${uid}-frame`}>
+        <rect class="art-reveal-rect" x="0" y="0" width="640" height="720" />
+      </clipPath>
+      <clipPath id={`clip-${uid}-arch`}>
+        <path d="M120 80 H560 V500 C560 500 420 500 340 500 C218.5 500 120 401.5 120 280 V80 Z" />
+      </clipPath>
+    </defs>
+
+    <g clip-path={`url(#clip-${uid}-frame)`}>
+      <!-- Base asymmetric Steel Blue architectural plane -->
+      <rect
+        class="art-plane art-drift-a"
+        x="248"
+        y="36"
+        width="356"
+        height="464"
+        fill="#B7C5D7"
+      />
+
+      <!-- Concentric Lamé superellipse contours -->
+      <g class="art-plane art-drift-a">
+        {heroSuperellipses.map((contour) => (
+          <path
+            d={contour.d}
+            stroke={contour.stroke}
+            stroke-width="1.15"
+            opacity={contour.opacity}
+            fill="none"
+          />
+        ))}
+      </g>
+
+      <!-- Deep Ink monolith column -->
+      <path
+        class="art-plane art-drift-b"
+        d="M56 124 H348 V644 H176 C109.7 644 56 590.3 56 524 V124 Z"
+        fill="#252B36"
+      />
+
+      <!-- Paper negative-space organic cutout intersecting Ink monolith -->
+      <path
+        class="art-plane"
+        d="M55 340 C168 340 248 416 248 524 V645 H55 V340 Z"
+        fill="#F1F0E9"
+      />
+
+      <!-- Ultramarine bold geometric quarter-disc overlapping Ink and Steel Blue -->
+      <path
+        class="art-plane art-float-a"
+        d="M248 168 C402 168 528 294 528 448 H248 V168 Z"
+        fill="#5369A8"
+      />
+
+      <!-- Paper precision counter-arc carving negative space into Ultramarine -->
+      <circle
+        class="art-plane art-float-b"
+        cx="248"
+        cy="448"
+        r="116"
+        fill="#F1F0E9"
+      />
+
+      <!-- Ink solid inner arc for mathematical equilibrium -->
+      <path
+        class="art-plane art-rotate-slow"
+        d="M248 332 A116 116 0 0 1 364 448 H248 V332 Z"
+        fill="#252B36"
+      />
+
+      <!-- Lower cantilevered Steel Blue plinth -->
+      <rect
+        class="art-plane art-drift-b"
+        x="348"
+        y="500"
+        width="212"
+        height="144"
+        fill="#B7C5D7"
+      />
+
+      <!-- Unexpected, restrained Citron focal form (single intentional accent) -->
+      <circle
+        class="art-plane art-breathe"
+        cx="504"
+        cy="176"
+        r="54"
+        fill="#C8D0A7"
+      />
+
+      <!-- Small crisp Ink counter-block balancing top-left -->
+      <rect
+        class="art-plane"
+        x="56"
+        y="36"
+        width="92"
+        height="52"
+        fill="#5369A8"
+      />
+    </g>
+  </svg>
+)}
+
+{variant === 'vindr-mammo' && (
+  <svg
+    class:list={['art-svg art-svg--project', className]}
+    viewBox="0 0 560 380"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- Ground plane -->
+    <rect x="0" y="0" width="560" height="380" fill="#E9E8DF" />
+
+    <!-- Asymmetric Steel Blue vertical field -->
+    <rect class="p-shift-x" x="280" y="0" width="280" height="380" fill="#B7C5D7" />
+
+    <!-- Sculptural Ink optical hemisphere -->
+    <path
+      class="p-shift-y"
+      d="M48 64 H280 V316 H174 C104.4 316 48 259.6 48 190 V64 Z"
+      fill="#252B36"
+    />
+
+    <!-- Ultramarine overlapping aperture disc -->
+    <circle class="p-scale" cx="316" cy="190" r="126" fill="#5369A8" />
+
+    <!-- Paper negative-space lens slice -->
+    <path
+      class="p-shift-x-rev"
+      d="M280 64 A126 126 0 0 0 280 316 V64 Z"
+      fill="#F1F0E9"
+    />
+
+    <!-- Ink precision inner quadrant -->
+    <path
+      class="p-shift-y-rev"
+      d="M280 124 A66 66 0 0 1 346 190 H280 V124 Z"
+      fill="#252B36"
+    />
+
+    <!-- Restrained Citron focal point -->
+    <circle class="p-breathe" cx="468" cy="84" r="24" fill="#C8D0A7" />
+  </svg>
+)}
+
+{variant === 'decision-tree-classifier' && (
+  <svg
+    class:list={['art-svg art-svg--project', className]}
+    viewBox="0 0 560 380"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- Ground plane -->
+    <rect x="0" y="0" width="560" height="380" fill="#252B36" />
+
+    <!-- Modular stepped architectural strata (abstract partitioning) -->
+    <rect class="p-shift-x" x="40" y="40" width="220" height="92" fill="#F1F0E9" />
+    <rect class="p-shift-y" x="260" y="40" width="260" height="176" fill="#5369A8" />
+
+    <!-- Asymmetric cantilevered Steel Blue plane -->
+    <rect class="p-shift-x-rev" x="128" y="132" width="196" height="118" fill="#B7C5D7" />
+
+    <!-- Paper geometric counter-block -->
+    <path
+      class="p-scale"
+      d="M324 216 H520 V340 H448 C379.5 340 324 284.5 324 216 Z"
+      fill="#F1F0E9"
+    />
+
+    <!-- Deep Ink negative-space inset -->
+    <rect class="p-shift-y-rev" x="40" y="250" width="220" height="90" fill="#B7C5D7" />
+    <rect x="40" y="250" width="88" height="90" fill="#5369A8" />
+    <circle cx="442" cy="128" r="34" fill="#252B36" />
+  </svg>
+)}
+
+{variant === 'speech-ml' && (
+  <svg
+    class:list={['art-svg art-svg--project', className]}
+    viewBox="0 0 560 380"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- Ground plane -->
+    <rect x="0" y="0" width="560" height="380" fill="#B7C5D7" />
+
+    <!-- Sculptural harmonic solid forms -->
+    <path
+      class="p-shift-x"
+      d="M0 190 C96 74 204 74 280 190 C356 306 464 306 560 190 V380 H0 V190 Z"
+      fill="#252B36"
+    />
+
+    <!-- Ultramarine vertical acoustic monoliths -->
+    <rect class="p-shift-y" x="72" y="54" width="64" height="272" fill="#5369A8" />
+    <rect class="p-shift-y-rev" x="172" y="102" width="44" height="224" fill="#F1F0E9" />
+
+    <!-- Overlapping circular resonance form -->
+    <path
+      class="p-scale"
+      d="M280 54 C372.8 54 448 129.2 448 222 H280 V54 Z"
+      fill="#5369A8"
+    />
+
+    <!-- Paper negative space counter-cut -->
+    <circle class="p-shift-x-rev" cx="448" cy="222" r="68" fill="#F1F0E9" />
+    <rect x="448" y="222" width="68" height="104" fill="#252B36" />
+  </svg>
+)}
+
+{variant === 'llm-serving' && (
+  <svg
+    class:list={['art-svg art-svg--project', className]}
+    viewBox="0 0 560 380"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- Ground plane -->
+    <rect x="0" y="0" width="560" height="380" fill="#E9E8DF" />
+
+    <!-- Parallel high-density monolith columns -->
+    <rect class="p-shift-y" x="44" y="40" width="96" height="300" fill="#252B36" />
+    <rect class="p-shift-y-rev" x="158" y="88" width="96" height="252" fill="#5369A8" />
+    <rect class="p-shift-y" x="272" y="40" width="96" height="220" fill="#252B36" />
+    <rect class="p-shift-x" x="386" y="40" width="130" height="300" fill="#B7C5D7" />
+
+    <!-- Bold architectural arch plane uniting the columns -->
+    <path
+      class="p-scale"
+      d="M158 260 H472 V340 H238 C193.8 340 158 304.2 158 260 Z"
+      fill="#F1F0E9"
+    />
+
+    <!-- Ultramarine counterweight block -->
+    <path
+      class="p-shift-x-rev"
+      d="M386 116 A74 74 0 0 1 460 190 H386 V116 Z"
+      fill="#5369A8"
+    />
+  </svg>
+)}
+
+{variant === 'snake-game' && (
+  <svg
+    class:list={['art-svg art-svg--project', className]}
+    viewBox="0 0 560 340"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- Ground plane -->
+    <rect x="0" y="0" width="560" height="340" fill="#252B36" />
+
+    <!-- Architectural stepped geometric meander -->
+    <path
+      class="p-shift-x"
+      d="M52 56 H328 V148 H236 V284 H52 V192 H144 V148 H52 V56 Z"
+      fill="#F1F0E9"
+    />
+
+    <!-- Ultramarine interlocking L-plane -->
+    <path
+      class="p-shift-y"
+      d="M328 148 H508 V284 H284 V216 H420 V148 H328 Z"
+      fill="#5369A8"
+    />
+
+    <!-- Steel Blue counterweight -->
+    <rect class="p-shift-x-rev" x="380" y="56" width="128" height="64" fill="#B7C5D7" />
+
+    <!-- Single unexpected Citron focal square (golden apple abstraction) -->
+    <rect class="p-breathe" x="284" y="168" width="44" height="44" fill="#C8D0A7" />
+  </svg>
+)}
+
+<style>
+  .art-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .art-svg--hero {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .art-svg--project {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── Hero SVG Mask Reveal on Load ── */
+  .art-reveal-rect {
+    transform-origin: top center;
+    animation: svgMaskReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes svgMaskReveal {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* ── Slow Organic Geometric Transformations (Hero) ── */
+  .art-plane {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .art-drift-a {
+    animation: artDriftA 18s ease-in-out infinite alternate;
+  }
+
+  .art-drift-b {
+    animation: artDriftB 22s ease-in-out infinite alternate;
+  }
+
+  .art-float-a {
+    animation: artFloatA 16s ease-in-out infinite alternate;
+  }
+
+  .art-float-b {
+    animation: artFloatB 14s ease-in-out infinite alternate;
+  }
+
+  .art-rotate-slow {
+    transform-origin: 0% 100%;
+    animation: artRotateSlow 24s ease-in-out infinite alternate;
+  }
+
+  .art-breathe {
+    animation: artBreathe 10s ease-in-out infinite alternate;
+  }
+
+  @keyframes artDriftA {
+    from { transform: translate(0, 0); }
+    to   { transform: translate(-8px, 10px); }
+  }
+
+  @keyframes artDriftB {
+    from { transform: translate(0, 0); }
+    to   { transform: translate(6px, -8px); }
+  }
+
+  @keyframes artFloatA {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(10px, -6px) scale(1.015); }
+  }
+
+  @keyframes artFloatB {
+    from { transform: translate(0, 0); }
+    to   { transform: translate(-6px, -6px); }
+  }
+
+  @keyframes artRotateSlow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(8deg); }
+  }
+
+  @keyframes artBreathe {
+    from { transform: scale(1) translate(0, 0); }
+    to   { transform: scale(1.06) translate(-4px, 6px); }
+  }
+
+  /* ── Project SVG Subtle Hover Transformations ── */
+  .art-svg--project :is(.p-shift-x, .p-shift-x-rev, .p-shift-y, .p-shift-y-rev, .p-scale, .p-breathe) {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(.project-spread:hover) .p-shift-x,
+  :global(.catalog-item:hover) .p-shift-x,
+  :global(.side-spread:hover) .p-shift-x {
+    transform: translateX(8px);
+  }
+
+  :global(.project-spread:hover) .p-shift-x-rev,
+  :global(.catalog-item:hover) .p-shift-x-rev,
+  :global(.side-spread:hover) .p-shift-x-rev {
+    transform: translateX(-8px);
+  }
+
+  :global(.project-spread:hover) .p-shift-y,
+  :global(.catalog-item:hover) .p-shift-y,
+  :global(.side-spread:hover) .p-shift-y {
+    transform: translateY(-7px);
+  }
+
+  :global(.project-spread:hover) .p-shift-y-rev,
+  :global(.catalog-item:hover) .p-shift-y-rev,
+  :global(.side-spread:hover) .p-shift-y-rev {
+    transform: translateY(7px);
+  }
+
+  :global(.project-spread:hover) .p-scale,
+  :global(.catalog-item:hover) .p-scale,
+  :global(.side-spread:hover) .p-scale {
+    transform: scale(1.035);
+  }
+
+  :global(.project-spread:hover) .p-breathe,
+  :global(.catalog-item:hover) .p-breathe,
+  :global(.side-spread:hover) .p-breathe {
+    transform: scale(1.12);
+  }
+</style>

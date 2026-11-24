@@ -1,0 +1,308 @@
+---
+export interface Props {
+  variant: 'superformula' | 'lissajous' | 'harmonics';
+  class?: string;
+}
+
+const { variant, class: className = '' } = Astro.props;
+
+const round = (n: number) => Number(n.toFixed(2));
+
+/**
+ * 1. Gielis Superformula — nested parametric mathematical forms
+ * r(θ) = ( |cos(mθ/4)|^n2 + |sin(mθ/4)|^n3 )^(-1/n1)
+ */
+function buildSuperformulaPath(
+  cx: number,
+  cy: number,
+  scale: number,
+  m: number,
+  n1: number,
+  n2: number,
+  n3: number,
+  rotation = 0,
+  steps = 220
+): string {
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const theta = (i / steps) * Math.PI * 2;
+    const t1 = Math.pow(Math.abs(Math.cos((m * theta) / 4)), n2);
+    const t2 = Math.pow(Math.abs(Math.sin((m * theta) / 4)), n3);
+    const r = Math.pow(t1 + t2, -1 / n1) * scale;
+    const x = cx + r * Math.cos(theta + rotation);
+    const y = cy + r * Math.sin(theta + rotation);
+    pts.push(`${i === 0 ? 'M' : 'L'}${round(x)} ${round(y)}`);
+  }
+  return pts.join(' ') + ' Z';
+}
+
+const superformulaLayers =
+  variant === 'superformula'
+    ? [
+        {
+          d: buildSuperformulaPath(180, 180, 128, 6, 0.85, 1.35, 1.35, 0.15),
+          fill: '#B7C5D7',
+          stroke: 'none',
+          strokeWidth: undefined,
+          opacity: 0.72,
+          cls: 'gen-rot-slow',
+        },
+        {
+          d: buildSuperformulaPath(180, 180, 102, 5, 0.65, 1.15, 1.15, -0.2),
+          fill: '#5369A8',
+          stroke: 'none',
+          strokeWidth: undefined,
+          opacity: 0.92,
+          cls: 'gen-rot-rev',
+        },
+        {
+          d: buildSuperformulaPath(180, 180, 74, 4, 0.55, 0.9, 0.9, 0.4),
+          fill: '#F1F0E9',
+          stroke: 'none',
+          strokeWidth: undefined,
+          opacity: 1,
+          cls: 'gen-rot-slow',
+        },
+        {
+          d: buildSuperformulaPath(180, 180, 142, 6, 0.9, 1.4, 1.4, 0.45),
+          fill: 'none',
+          stroke: '#252B36',
+          strokeWidth: 1.35,
+          opacity: 0.85,
+          cls: 'gen-rot-rev',
+        },
+        {
+          d: buildSuperformulaPath(180, 180, 52, 3, 0.7, 1.1, 1.1, 0),
+          fill: '#252B36',
+          stroke: 'none',
+          strokeWidth: undefined,
+          opacity: 1,
+          cls: 'gen-breathe',
+        },
+      ]
+    : [];
+
+/**
+ * 2. Parametric Lissajous Envelope — coupled harmonic oscillations
+ * x(t) = cx + A sin(a*t + δ), y(t) = cy + B sin(b*t)
+ */
+function buildLissajousPath(
+  cx: number,
+  cy: number,
+  ax: number,
+  ay: number,
+  freqX: number,
+  freqY: number,
+  phase: number,
+  steps = 260
+): string {
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    const x = cx + ax * Math.sin(freqX * t + phase);
+    const y = cy + ay * Math.sin(freqY * t);
+    pts.push(`${i === 0 ? 'M' : 'L'}${round(x)} ${round(y)}`);
+  }
+  return pts.join(' ') + ' Z';
+}
+
+const lissajousCurves =
+  variant === 'lissajous'
+    ? [0, 0.24, 0.48, 0.72, 0.96].map((delta, idx) => ({
+        d: buildLissajousPath(190, 140, 145 - idx * 8, 96 - idx * 5, 3, 2, Math.PI / 5 + delta),
+        stroke: idx === 0 ? '#5369A8' : '#252B36',
+        strokeWidth: idx === 0 ? 1.8 : 1.1,
+        opacity: idx === 0 ? 0.95 : 0.24 + idx * 0.14,
+      }))
+    : [];
+
+/**
+ * 3. Harmonic Interference Field — phase-modulated trigonometric contour family
+ * y_k(x) = baseY + sin(u*π) * (A sin(u*3.2π + φ_k) + B cos(u*5.4π - 0.65*φ_k))
+ */
+function buildHarmonicContour(
+  width: number,
+  baseY: number,
+  phase: number,
+  amp1: number,
+  amp2: number,
+  steps = 120
+): string {
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const x = u * width;
+    const env = Math.sin(u * Math.PI);
+    const y =
+      baseY +
+      env * (amp1 * Math.sin(u * Math.PI * 3.2 + phase) + amp2 * Math.cos(u * Math.PI * 5.4 - phase * 0.65));
+    pts.push(`${i === 0 ? 'M' : 'L'}${round(x)} ${round(y)}`);
+  }
+  return pts.join(' ');
+}
+
+const harmonicContours =
+  variant === 'harmonics'
+    ? Array.from({ length: 11 }, (_, i) => {
+        const baseY = 38 + i * 16;
+        const phase = i * 0.34;
+        return {
+          d: buildHarmonicContour(420, baseY, phase, 22, 9),
+          stroke: i === 5 ? '#5369A8' : i % 3 === 0 ? '#252B36' : '#5369A8',
+          strokeWidth: i === 5 ? 2 : 1.15,
+          opacity: i === 5 ? 0.95 : 0.28 + (i % 4) * 0.14,
+        };
+      })
+    : [];
+---
+
+{variant === 'superformula' && (
+  <figure class:list={['gen-form gen-form--superformula', className]} aria-hidden="true">
+    <svg viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" class="gen-svg">
+      <!-- Architectural anchor plane -->
+      <rect x="28" y="28" width="152" height="152" fill="#E9E8DF" />
+
+      {superformulaLayers.map((layer) => (
+        <path
+          class:list={['gen-layer', layer.cls]}
+          d={layer.d}
+          fill={layer.fill}
+          stroke={layer.stroke}
+          stroke-width={layer.strokeWidth}
+          opacity={layer.opacity}
+        />
+      ))}
+
+      <!-- Single restrained Citron origin marker -->
+      <circle class="gen-breathe" cx="180" cy="180" r="10" fill="#C8D0A7" />
+    </svg>
+    <figcaption class="gen-caption">
+      <span>f(θ) = (|cos(mθ/4)|ⁿ²</span>
+      <span class="gen-nowrap">+ |sin(mθ/4)|ⁿ³)⁻¹/ⁿ¹</span>
+    </figcaption>
+  </figure>
+)}
+
+{variant === 'lissajous' && (
+  <figure class:list={['gen-form gen-form--lissajous', className]} aria-hidden="true">
+    <svg viewBox="0 0 380 280" fill="none" xmlns="http://www.w3.org/2000/svg" class="gen-svg">
+      <!-- Solid modernist ground counter-planes -->
+      <rect x="18" y="22" width="164" height="236" fill="#E9E8DF" />
+      <path d="M182 22 H362 V140 C362 205.2 309.2 258 244 258 H182 V22 Z" fill="#B7C5D7" opacity="0.45" />
+
+      <!-- Coupled parametric Lissajous trajectories -->
+      <g class="gen-drift">
+        {lissajousCurves.map((curve) => (
+          <path
+            d={curve.d}
+            stroke={curve.stroke}
+            stroke-width={curve.strokeWidth}
+            opacity={curve.opacity}
+            fill="none"
+          />
+        ))}
+      </g>
+
+      <!-- Architectural node accent -->
+      <circle cx="190" cy="140" r="6" fill="#5369A8" />
+    </svg>
+    <figcaption class="gen-caption">x(t) = A·sin(3t + δ), y(t) = B·sin(2t)</figcaption>
+  </figure>
+)}
+
+{variant === 'harmonics' && (
+  <figure class:list={['gen-form gen-form--harmonics', className]} aria-hidden="true">
+    <svg viewBox="0 0 420 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="gen-svg">
+      <!-- Architectural backing planes -->
+      <rect x="0" y="16" width="248" height="208" fill="#E9E8DF" />
+      <rect x="248" y="16" width="172" height="128" fill="#B7C5D7" opacity="0.5" />
+
+      <!-- Phase-modulated interference contours -->
+      <g class="gen-drift">
+        {harmonicContours.map((contour) => (
+          <path
+            d={contour.d}
+            stroke={contour.stroke}
+            stroke-width={contour.strokeWidth}
+            opacity={contour.opacity}
+            fill="none"
+          />
+        ))}
+      </g>
+
+      <!-- Precision geometric counterweight -->
+      <rect x="356" y="164" width="44" height="44" fill="#252B36" />
+    </svg>
+    <figcaption class="gen-caption">ψ(x, φ) = A·sin(ω₁x + φ) + B·cos(ω₂x − 0.65φ)</figcaption>
+  </figure>
+)}
+
+<style>
+  .gen-form {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 100%;
+  }
+
+  .gen-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .gen-caption {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-subtle);
+  }
+
+  .gen-nowrap {
+    white-space: nowrap;
+  }
+
+  .gen-layer,
+  .gen-breathe,
+  .gen-drift {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .gen-rot-slow {
+    animation: genRotateCW 36s linear infinite;
+  }
+
+  .gen-rot-rev {
+    animation: genRotateCCW 44s linear infinite;
+  }
+
+  .gen-breathe {
+    animation: genBreathe 10s ease-in-out infinite alternate;
+  }
+
+  .gen-drift {
+    animation: genDrift 16s ease-in-out infinite alternate;
+  }
+
+  @keyframes genRotateCW {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  @keyframes genRotateCCW {
+    from { transform: rotate(360deg); }
+    to   { transform: rotate(0deg); }
+  }
+
+  @keyframes genBreathe {
+    from { transform: scale(1); }
+    to   { transform: scale(1.08); }
+  }
+
+  @keyframes genDrift {
+    from { transform: translateY(-4px); }
+    to   { transform: translateY(4px); }
+  }
+</style>
