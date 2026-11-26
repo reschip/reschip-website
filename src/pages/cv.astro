@@ -1,0 +1,447 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import layer7Logo from '../assets/images/layer7_mx_logo.jpeg';
+import hospitalAngeles from '../assets/images/9b31d507dd2bb615fb4a9a066087caac.jpeg';
+import buapLogo from '../assets/images/imagen_base_slider.png';
+import cimatLogo from '../assets/images/q-CnogwU_400x400.jpg';
+
+const cvJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Andrés Cruz Chipol",
+    "url": "https://www.andreschipol.com",
+    "jobTitle": "Machine Learning Engineer",
+    "description": "Machine Learning Engineer and MSc Computer Science student at Cinvestav with experience across the ML lifecycle, Deep Learning, Speech ML, MLOps, and high-throughput LLM serving.",
+    "alumniOf": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "Centro de Investigación y de Estudios Avanzados del IPN (Cinvestav)",
+        "sameAs": "https://www.cinvestav.mx"
+      },
+      {
+        "@type": "EducationalOrganization",
+        "name": "Benemérita Universidad Autónoma de Puebla (BUAP)",
+        "sameAs": "https://www.buap.mx"
+      }
+    ],
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Cinvestav"
+    },
+    "sameAs": [
+      "https://www.linkedin.com/in/andreschipol/",
+      "https://github.com/reschip",
+      "https://huggingface.co/reschip",
+      "https://x.com/reschip"
+    ]
+  }
+});
+---
+
+<Layout
+  title="CV & Work Experience"
+  description="Curriculum Vitae and work experience of Andrés Cruz Chipol — Machine Learning Engineer, Artificial Intelligence Analyst, Data Scientist, and MSc Computer Science researcher."
+  showCanvas={false}
+  jsonLd={cvJsonLd}
+>
+  <div class="cv-shell">
+
+    <header class="cv-header">
+      <div>
+        <h1>Experience &amp;<br />Trajectory</h1>
+        <p class="cv-subtitle">
+          Full industry and research experience across Applied Machine Learning, Speech &amp; Deep Learning, MLOps, and production inference systems.
+        </p>
+      </div>
+      <div class="cv-quick-meta">
+        <div class="meta-row">
+          <span class="meta-label">Focus</span>
+          <span class="meta-val">ML Systems · Applied AI · Deep Learning</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Education</span>
+          <span class="meta-val">MSc Computer Science, Cinvestav (In Progress)</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Profiles</span>
+          <span class="meta-val">
+            <a href="https://github.com/reschip" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+            <a href="https://huggingface.co/reschip" target="_blank" rel="noopener noreferrer">Hugging Face</a> ·
+            <a href="https://www.linkedin.com/in/andreschipol/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <section class="cv-section" aria-labelledby="cv-exp-heading">
+      <div class="cv-section-head">
+        <span class="section-index">01</span>
+        <h2 id="cv-exp-heading" class="section-heading">Work Experience</h2>
+      </div>
+
+      <div class="exp-ledger">
+
+        <!-- 1. LAYER7.MX -->
+        <article class="exp-entry">
+          <div class="exp-entry__meta">
+            <span class="exp-range">Aug 2024 – Sep 2025 · 14 mo</span>
+            <div class="exp-org">
+              <Image class="exp-logo" src={layer7Logo} alt="Layer7" />
+              <span class="exp-company">Layer7</span>
+            </div>
+            <div class="exp-bar-wrap" aria-hidden="true">
+              <div class="exp-bar" style="--fill:100%"></div>
+            </div>
+          </div>
+          <div class="exp-entry__content">
+            <h3 class="exp-role">Artificial Intelligence Analyst</h3>
+            <ul class="exp-bullets">
+              <li>Developed and evaluated classical machine learning models using algorithms including Random Forest and XGBoost for real-world applications.</li>
+              <li>Performed exploratory data analysis (EDA), feature analysis, preprocessing, visualization, and data preparation for machine learning workflows.</li>
+              <li>Applied dimensionality reduction techniques, including PCA, t-SNE, and UMAP, for feature analysis, visualization, and representation exploration.</li>
+              <li>Applied unsupervised learning and clustering techniques, including DBSCAN, HDBSCAN, and hierarchical clustering, for customer segmentation and behavioral analysis.</li>
+              <li>Built and maintained MLOps pipelines for model training, experiment tracking, evaluation, and deployment using MLflow, Weights &amp; Biases, Docker, FastAPI, and cloud infrastructure.</li>
+              <li>Trained and fine-tuned deep learning and speech models using PyTorch and Hugging Face, including ASR and TTS models such as Whisper, WhisperX, PiperTTS, CosyVoice, and Bark.</li>
+              <li>Evaluated and optimized trained models for deployment and inference in production-oriented environments.</li>
+              <li>Deployed and served LLMs and ML models on Linux-based servers using vLLM and Ollama, supporting staging and production environments.</li>
+              <li>Developed ML inference services using Python, FastAPI, REST APIs, and WebSockets for real-time applications.</li>
+              <li>Developed LLM-powered applications and intelligent agents using LangChain and LangGraph.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 2. HOSPITAL ÁNGELES PUEBLA -->
+        <article class="exp-entry">
+          <div class="exp-entry__meta">
+            <span class="exp-range">Nov 2022 – Apr 2023 · 6 mo</span>
+            <div class="exp-org">
+              <Image class="exp-logo" src={hospitalAngeles} alt="Hospital Ángeles" />
+              <span class="exp-company">Hospital Ángeles</span>
+            </div>
+            <div class="exp-bar-wrap" aria-hidden="true">
+              <div class="exp-bar" style="--fill:43%"></div>
+            </div>
+          </div>
+          <div class="exp-entry__content">
+            <h3 class="exp-role">Data Scientist</h3>
+            <ul class="exp-bullets">
+              <li>Developed and evaluated classical machine learning and deep learning models for early detection and patient referral in oncology.</li>
+              <li>Built ML workflows for data preprocessing, model development, evaluation, and inference using Python, TensorFlow, Keras, Scikit-learn, Pandas, and NumPy.</li>
+              <li>Optimized the ML inference pipeline, reducing processing times from minutes to seconds by improving inefficient Python-based data processing and execution workflows.</li>
+              <li>Integrated machine learning models into backend services using JavaScript, Node.js, and Python.</li>
+              <li>Contributed to R&amp;D projects applying machine learning and deep learning to healthcare, translating computational approaches into clinical-oriented applications.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 3. BUAP -->
+        <article class="exp-entry">
+          <div class="exp-entry__meta">
+            <span class="exp-range">Aug 2021 – Oct 2021 · 2 mo</span>
+            <div class="exp-org">
+              <Image class="exp-logo" src={buapLogo} alt="BUAP" />
+              <span class="exp-company">BUAP · Benemérita Universidad Autónoma de Puebla</span>
+            </div>
+            <div class="exp-bar-wrap" aria-hidden="true">
+              <div class="exp-bar" style="--fill:17%"></div>
+            </div>
+          </div>
+          <div class="exp-entry__content">
+            <h3 class="exp-role">Machine Learning Research Fellow</h3>
+            <ul class="exp-bullets">
+              <li>Built data collection and preprocessing pipelines for machine learning research projects.</li>
+              <li>Developed web scraping solutions in PHP to collect datasets from multiple sources.</li>
+              <li>Performed data cleaning, manipulation, and labeling using R and RStudio.</li>
+              <li>Applied machine learning algorithms with Python, Pandas, and Scikit-learn for classification and structured-data analysis.</li>
+              <li>Developed ETL workflows integrating data extraction, preprocessing, and ML-based classification.</li>
+              <li>Contributed to research-oriented machine learning projects, applying computational and data-driven methods to real-world datasets.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 4. CIMAT -->
+        <article class="exp-entry">
+          <div class="exp-entry__meta">
+            <span class="exp-range">Jun 2021 – Aug 2021 · 2 mo</span>
+            <div class="exp-org">
+              <Image class="exp-logo" src={cimatLogo} alt="CIMAT" />
+              <span class="exp-company">CIMAT · Centro de Investigación en Matemáticas, A.C.</span>
+            </div>
+            <div class="exp-bar-wrap" aria-hidden="true">
+              <div class="exp-bar" style="--fill:17%"></div>
+            </div>
+          </div>
+          <div class="exp-entry__content">
+            <h3 class="exp-role">Data Science Summer School Participant</h3>
+            <ul class="exp-bullets">
+              <li>Collected and processed datasets using the Twitter API, developing data extraction and preprocessing workflows.</li>
+              <li>Performed data cleaning, transformation, and exploratory analysis using R and the Tidyverse ecosystem.</li>
+              <li>Developed sentiment analysis workflows for cryptocurrency-related social media data.</li>
+              <li>Applied statistical and machine learning techniques to analyze social media data and extract research-oriented insights.</li>
+              <li>Worked with ETL processes and data pipelines for data-driven research projects.</li>
+              <li>Received research training in data science, machine learning, exploratory data analysis, and information retrieval.</li>
+            </ul>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <div class="cv-footer-nav">
+      <a href="/portfolio" class="editorial-link">Explore ML Portfolio →</a>
+      <a href="/blog" class="editorial-link">Read Technical Writing →</a>
+    </div>
+
+  </div>
+</Layout>
+
+<style>
+  .cv-shell {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(5rem, 8vw, 8rem);
+  }
+
+  .cv-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: end;
+    margin-bottom: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .cv-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 6vw, 5.2rem);
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+  }
+
+  .cv-subtitle {
+    font-size: clamp(0.98rem, 1.3vw, 1.12rem);
+    color: var(--ink-muted);
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  .cv-quick-meta {
+    background: var(--paper-tint);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .meta-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ultramarine);
+  }
+
+  .meta-val {
+    font-size: 0.9rem;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .meta-val a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .meta-val a:hover {
+    color: var(--ultramarine);
+  }
+
+  .cv-section-head {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .section-index {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--ultramarine);
+    margin-bottom: 0.65rem;
+  }
+
+  .section-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+
+  .exp-ledger {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  .exp-entry {
+    display: grid;
+    grid-template-columns: minmax(220px, 4fr) minmax(0, 8fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1.75rem, 3vw, 2.75rem);
+    background: var(--paper-tint);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .exp-entry:hover {
+    transform: translateX(6px);
+  }
+
+  .exp-entry__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .exp-range {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ultramarine);
+  }
+
+  .exp-org {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .exp-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .exp-company {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .exp-bar-wrap {
+    width: 100%;
+    max-width: 160px;
+    height: 4px;
+    background: var(--steel-tint);
+    margin-top: 0.25rem;
+  }
+
+  .exp-bar {
+    width: var(--fill, 50%);
+    height: 100%;
+    background: var(--ultramarine);
+  }
+
+  .exp-role {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+
+  .exp-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .exp-bullets li {
+    position: relative;
+    padding-left: 1.25rem;
+    font-size: 0.94rem;
+    line-height: 1.68;
+    color: var(--ink-muted);
+  }
+
+  .exp-bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 6px;
+    height: 2px;
+    background: var(--ultramarine);
+  }
+
+  .cv-footer-nav {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .editorial-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ultramarine);
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .editorial-link:hover {
+    color: var(--ink);
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 900px) {
+    .cv-header,
+    .exp-entry {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    .cv-footer-nav {
+      display: none;
+    }
+
+    .cv-shell {
+      padding: 0;
+    }
+
+    .exp-entry {
+      break-inside: avoid;
+      background: transparent;
+      padding: 1rem 0;
+      border-bottom: 1px solid #ddd;
+    }
+  }
+</style>

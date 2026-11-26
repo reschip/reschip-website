@@ -31,13 +31,7 @@ function getArtVariant(id: string): ArtVariant {
   showCanvas={false}
 >
   <div class="portfolio-container">
-    <nav class="breadcrumb">
-      <a href="/" class="bc-link" id="back-to-home">← andreschipol.com</a>
-      <span class="catalog-meta">{allProjects.length} projects</span>
-    </nav>
-
     <header class="portfolio-header">
-      <span class="page-index">Catalog</span>
       <h1>Portfolio &amp;<br />Systems</h1>
       <p class="portfolio-subheader">A curated selection of machine learning engineering projects, deep learning research, automated inference pipelines, and production systems across the ML lifecycle.</p>
     </header>
@@ -153,50 +147,8 @@ function getArtVariant(id: string): ArtVariant {
     padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(5rem, 8vw, 8rem);
   }
 
-  .breadcrumb {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  }
-
-  .bc-link {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--ultramarine);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .bc-link:hover {
-    color: var(--ink);
-  }
-
-  .catalog-meta {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink);
-    background: var(--steel-tint);
-    padding: 0.3rem 0.75rem;
-  }
-
   .portfolio-header {
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  }
-
-  .page-index {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ultramarine);
-    margin-bottom: 0.85rem;
   }
 
   .portfolio-header h1 {

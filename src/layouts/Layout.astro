@@ -128,6 +128,7 @@ const currentPath = Astro.url.pathname;
       <nav class="site-nav" aria-label="Primary">
         <a href="/portfolio" class:list={["site-nav__link", { "is-active": currentPath.startsWith("/portfolio") }]}>Portfolio</a>
         <a href="/blog" class:list={["site-nav__link", { "is-active": currentPath.startsWith("/blog") || currentPath.startsWith("/posts") }]}>Writing</a>
+        <a href="/cv" class:list={["site-nav__link", { "is-active": currentPath.startsWith("/cv") }]}>CV</a>
         <a href="/sideprojects" class:list={["site-nav__link", { "is-active": currentPath.startsWith("/sideprojects") }]}>Side Projects</a>
       </nav>
     </div>

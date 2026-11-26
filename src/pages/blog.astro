@@ -34,14 +34,8 @@ const blogJsonLd = JSON.stringify({
 >
   <div class="blog-shell">
 
-    <nav class="breadcrumb">
-      <a href="/" class="bc-link">← andreschipol.com</a>
-      <span class="lab-meta">{allPosts.length} {allPosts.length === 1 ? 'post' : 'posts'}</span>
-    </nav>
-
     <header class="blog-header">
       <div>
-        <span class="page-index">Archive</span>
         <h1>Writing &amp;<br />Research</h1>
         <p class="blog-subtitle">Technical writing, research notes, and engineering reflections on Machine Learning, Deep Learning, ML Systems, and software infrastructure.</p>
       </div>
@@ -99,37 +93,6 @@ const blogJsonLd = JSON.stringify({
     padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(5rem, 8vw, 8rem);
   }
 
-  .breadcrumb {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  }
-
-  .bc-link {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--ultramarine);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .bc-link:hover {
-    color: var(--ink);
-  }
-
-  .lab-meta {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink);
-    background: var(--steel-tint);
-    padding: 0.3rem 0.75rem;
-  }
-
   .blog-header {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -142,17 +105,6 @@ const blogJsonLd = JSON.stringify({
     max-width: 420px;
     justify-self: end;
     width: 100%;
-  }
-
-  .page-index {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ultramarine);
-    margin-bottom: 0.85rem;
   }
 
   .blog-header h1 {

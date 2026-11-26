@@ -4,10 +4,6 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import profileImage from '../assets/images/profile.webp';
 import hfLogo from '../assets/images/hf-logo.svg';
-import layer7Logo from '../assets/images/layer7_mx_logo.jpeg';
-import hospitalAngeles from '../assets/images/9b31d507dd2bb615fb4a9a066087caac.jpeg';
-import buapLogo from '../assets/images/imagen_base_slider.png';
-import cimatLogo from '../assets/images/q-CnogwU_400x400.jpg';
 import langchainLogo from '../assets/images/langchain-color.png';
 import langgraphLogo from '../assets/images/langgraph-color.png';
 import GithubGraph from '../components/GithubGraph.astro';
@@ -177,119 +173,43 @@ function getArtVariant(id: string): ArtVariant {
       </div>
     </section>
 
-    <!-- WORK EXPERIENCE -->
+    <!-- WORK EXPERIENCE SNAPSHOT -->
     <section class="band band--steel-tint reveal" id="experience-section">
       <div class="band__inner">
-        <div class="section-head">
-          <span class="section-index">02</span>
-          <h2 class="section-heading">Work<br />Experience</h2>
+        <div class="section-head section-head--row">
+          <div>
+            <span class="section-index">02</span>
+            <h2 class="section-heading">Experience</h2>
+            <p class="section-sub">Applied ML engineering, speech &amp; LLM systems, and clinical data science.</p>
+          </div>
+          <a href="/cv" class="editorial-link" id="cv-view-all">Full CV &amp; details →</a>
         </div>
 
-        <div class="exp-ledger">
-
-          <!-- 1. LAYER7.MX -->
-          <article class="exp-entry">
-            <div class="exp-entry__meta">
-              <span class="exp-range">Aug 2024 – Sep 2025 · 14 mo</span>
-              <div class="exp-org">
-                <Image class="exp-logo" src={layer7Logo} alt="Layer7" />
-                <span class="exp-company">Layer7</span>
-              </div>
-              <div class="exp-bar-wrap" aria-hidden="true">
-                <div class="exp-bar" style="--fill:100%"></div>
-              </div>
-            </div>
-            <div class="exp-entry__content">
-              <h3 class="exp-role">Artificial Intelligence Analyst</h3>
-              <ul class="exp-bullets">
-                <li>Developed and evaluated classical machine learning models using algorithms including Random Forest and XGBoost for real-world applications.</li>
-                <li>Performed exploratory data analysis (EDA), feature analysis, preprocessing, visualization, and data preparation for machine learning workflows.</li>
-                <li>Applied dimensionality reduction techniques, including PCA, t-SNE, and UMAP, for feature analysis, visualization, and representation exploration.</li>
-                <li>Applied unsupervised learning and clustering techniques, including DBSCAN, HDBSCAN, and hierarchical clustering, for customer segmentation and behavioral analysis.</li>
-                <li>Built and maintained MLOps pipelines for model training, experiment tracking, evaluation, and deployment using MLflow, Weights &amp; Biases, Docker, FastAPI, and cloud infrastructure.</li>
-                <li>Trained and fine-tuned deep learning and speech models using PyTorch and Hugging Face, including ASR and TTS models such as Whisper, WhisperX, PiperTTS, CosyVoice, and Bark.</li>
-                <li>Evaluated and optimized trained models for deployment and inference in production-oriented environments.</li>
-                <li>Deployed and served LLMs and ML models on Linux-based servers using vLLM and Ollama, supporting staging and production environments.</li>
-                <li>Developed ML inference services using Python, FastAPI, REST APIs, and WebSockets for real-time applications.</li>
-                <li>Developed LLM-powered applications and intelligent agents using LangChain and LangGraph.</li>
-              </ul>
-            </div>
-          </article>
-
-          <!-- 2. HOSPITAL ÁNGELES PUEBLA -->
-          <article class="exp-entry">
-            <div class="exp-entry__meta">
-              <span class="exp-range">Nov 2022 – Apr 2023 · 6 mo</span>
-              <div class="exp-org">
-                <Image class="exp-logo" src={hospitalAngeles} alt="Hospital Ángeles" />
-                <span class="exp-company">Hospital Ángeles</span>
-              </div>
-              <div class="exp-bar-wrap" aria-hidden="true">
-                <div class="exp-bar" style="--fill:43%"></div>
-              </div>
-            </div>
-            <div class="exp-entry__content">
-              <h3 class="exp-role">Data Scientist</h3>
-              <ul class="exp-bullets">
-                <li>Developed and evaluated classical machine learning and deep learning models for early detection and patient referral in oncology.</li>
-                <li>Built ML workflows for data preprocessing, model development, evaluation, and inference using Python, TensorFlow, Keras, Scikit-learn, Pandas, and NumPy.</li>
-                <li>Optimized the ML inference pipeline, reducing processing times from minutes to seconds by improving inefficient Python-based data processing and execution workflows.</li>
-                <li>Integrated machine learning models into backend services using JavaScript, Node.js, and Python.</li>
-                <li>Contributed to R&amp;D projects applying machine learning and deep learning to healthcare, translating computational approaches into clinical-oriented applications.</li>
-              </ul>
-            </div>
-          </article>
-
-          <!-- 3. BUAP -->
-          <article class="exp-entry">
-            <div class="exp-entry__meta">
-              <span class="exp-range">Aug 2021 – Oct 2021 · 2 mo</span>
-              <div class="exp-org">
-                <Image class="exp-logo" src={buapLogo} alt="BUAP" />
-                <span class="exp-company">BUAP · Benemérita Universidad Autónoma de Puebla</span>
-              </div>
-              <div class="exp-bar-wrap" aria-hidden="true">
-                <div class="exp-bar" style="--fill:17%"></div>
-              </div>
-            </div>
-            <div class="exp-entry__content">
-              <h3 class="exp-role">Machine Learning Research Fellow</h3>
-              <ul class="exp-bullets">
-                <li>Built data collection and preprocessing pipelines for machine learning research projects.</li>
-                <li>Developed web scraping solutions in PHP to collect datasets from multiple sources.</li>
-                <li>Performed data cleaning, manipulation, and labeling using R and RStudio.</li>
-                <li>Applied machine learning algorithms with Python, Pandas, and Scikit-learn for classification and structured-data analysis.</li>
-                <li>Developed ETL workflows integrating data extraction, preprocessing, and ML-based classification.</li>
-                <li>Contributed to research-oriented machine learning projects, applying computational and data-driven methods to real-world datasets.</li>
-              </ul>
-            </div>
-          </article>
-
-          <!-- 4. CIMAT -->
-          <article class="exp-entry">
-            <div class="exp-entry__meta">
-              <span class="exp-range">Jun 2021 – Aug 2021 · 2 mo</span>
-              <div class="exp-org">
-                <Image class="exp-logo" src={cimatLogo} alt="CIMAT" />
-                <span class="exp-company">CIMAT · Centro de Investigación en Matemáticas, A.C.</span>
-              </div>
-              <div class="exp-bar-wrap" aria-hidden="true">
-                <div class="exp-bar" style="--fill:17%"></div>
-              </div>
-            </div>
-            <div class="exp-entry__content">
-              <h3 class="exp-role">Data Science Summer School Participant</h3>
-              <ul class="exp-bullets">
-                <li>Collected and processed datasets using the Twitter API, developing data extraction and preprocessing workflows.</li>
-                <li>Performed data cleaning, transformation, and exploratory analysis using R and the Tidyverse ecosystem.</li>
-                <li>Developed sentiment analysis workflows for cryptocurrency-related social media data.</li>
-                <li>Applied statistical and machine learning techniques to analyze social media data and extract research-oriented insights.</li>
-                <li>Worked with ETL processes and data pipelines for data-driven research projects.</li>
-                <li>Received research training in data science, machine learning, exploratory data analysis, and information retrieval.</li>
-              </ul>
-            </div>
-          </article>
-
+        <div class="exp-snapshot">
+          <a href="/cv" class="exp-snap-row">
+            <span class="exp-snap-range">2024 – 2025</span>
+            <span class="exp-snap-role">Artificial Intelligence Analyst</span>
+            <span class="exp-snap-org">Layer7</span>
+            <span class="exp-snap-focus">Speech ML · vLLM · MLOps · Agents</span>
+          </a>
+          <a href="/cv" class="exp-snap-row">
+            <span class="exp-snap-range">2022 – 2023</span>
+            <span class="exp-snap-role">Data Scientist</span>
+            <span class="exp-snap-org">Hospital Ángeles</span>
+            <span class="exp-snap-focus">Oncology ML · Inference Optimization</span>
+          </a>
+          <a href="/cv" class="exp-snap-row">
+            <span class="exp-snap-range">2021</span>
+            <span class="exp-snap-role">Machine Learning Research Fellow</span>
+            <span class="exp-snap-org">BUAP</span>
+            <span class="exp-snap-focus">Data Pipelines · Classification</span>
+          </a>
+          <a href="/cv" class="exp-snap-row">
+            <span class="exp-snap-range">2021</span>
+            <span class="exp-snap-role">Data Science Summer School</span>
+            <span class="exp-snap-org">CIMAT</span>
+            <span class="exp-snap-focus">NLP · Sentiment Analysis · ETL</span>
+          </a>
         </div>
       </div>
     </section>
@@ -997,109 +917,57 @@ function getArtVariant(id: string): ArtVariant {
   }
 
   /* ═══════════════════════════════════════════════════
-     02 / WORK EXPERIENCE — EDITORIAL LEDGER
+     02 / WORK EXPERIENCE SNAPSHOT (Full CV at /cv)
   ═══════════════════════════════════════════════════ */
-  .exp-ledger {
+  .exp-snapshot {
     display: flex;
     flex-direction: column;
-    gap: clamp(2.5rem, 4.5vw, 3.75rem);
+    gap: 0.75rem;
   }
 
-  .exp-entry {
+  .exp-snap-row {
     display: grid;
-    grid-template-columns: minmax(220px, 4fr) minmax(0, 8fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-    padding: clamp(1.75rem, 3vw, 2.75rem);
+    grid-template-columns: 110px minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.15rem 1.5rem;
     background: var(--paper);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+    transition: transform 0.25s ease, background-color 0.2s ease;
   }
 
-  .exp-entry:hover {
+  .exp-snap-row:hover {
     transform: translateX(6px);
+    background: var(--paper-tint);
   }
 
-  .exp-entry__meta {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .exp-range {
+  .exp-snap-range {
     font-family: var(--font-mono);
     font-size: 0.74rem;
     font-weight: 500;
-    letter-spacing: 0.06em;
     color: var(--ultramarine);
   }
 
-  .exp-org {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
+  .exp-snap-role {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
   }
 
-  .exp-logo {
-    width: 36px;
-    height: 36px;
-    object-fit: cover;
-    flex-shrink: 0;
-  }
-
-  .exp-company {
+  .exp-snap-org {
     font-family: var(--font-body);
     font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink);
-    line-height: 1.35;
-  }
-
-  .exp-bar-wrap {
-    width: 100%;
-    max-width: 160px;
-    height: 4px;
-    background: var(--steel-tint);
-    margin-top: 0.25rem;
-  }
-
-  .exp-bar {
-    width: var(--fill, 50%);
-    height: 100%;
-    background: var(--ultramarine);
-  }
-
-  .exp-role {
-    font-family: var(--font-display);
-    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: var(--ink);
-    line-height: 1.15;
-    margin-bottom: 1.25rem;
-  }
-
-  .exp-bullets {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-  }
-
-  .exp-bullets li {
-    position: relative;
-    padding-left: 1.25rem;
-    font-size: 0.94rem;
-    line-height: 1.68;
+    font-weight: 500;
     color: var(--ink-muted);
   }
 
-  .exp-bullets li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.68em;
-    width: 6px;
-    height: 2px;
-    background: var(--ultramarine);
+  .exp-snap-focus {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-subtle);
+    text-align: right;
   }
 
   /* ═══════════════════════════════════════════════════
@@ -1847,9 +1715,17 @@ function getArtVariant(id: string): ArtVariant {
 
     .editorial-split,
     .edu-split,
-    .exp-entry,
     .project-spread {
       grid-template-columns: 1fr;
+    }
+
+    .exp-snap-row {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+
+    .exp-snap-focus {
+      text-align: left;
     }
 
     .project-spread--flipped .project-spread__art,
