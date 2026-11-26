@@ -6,6 +6,7 @@ export interface Props {
   description?: string;
   image?: string;
   showCanvas?: boolean;
+  hasMath?: boolean;
   /** Pass for blog posts to enable og:type=article */
   article?: {
     publishedTime: string; // ISO string
@@ -22,11 +23,13 @@ const {
   title,
   description = "Machine Learning Engineer with experience across the ML lifecycle, from data analysis and model development to training, evaluation, deployment, inference, and production systems.",
   image = "/og-image.png",
+  hasMath = false,
   article,
   jsonLd,
 } = Astro.props;
 
 const siteName = "Andrés Cruz Chipol";
+const fullTitle = title.includes("Chipol") ? title : `${title} | ${siteName}`;
 const twitterHandle = "@reschip";
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://www.andreschipol.com');
 const ogType = article ? 'article' : 'website';
@@ -49,10 +52,11 @@ const currentPath = Astro.url.pathname;
   <!-- Primary Meta Tags -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{`${title} | ${siteName}`}</title>
-  <meta name="title" content={`${title} | ${siteName}`} />
+  <meta name="theme-color" content="#F1F0E9" />
+  <meta name="color-scheme" content="light" />
+  <title>{fullTitle}</title>
   <meta name="description" content={description} />
-  <meta name="author" content={article?.author ?? "Andrés Cruz Chipol"} />
+  <meta name="author" content={article?.author ?? siteName} />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href={canonicalURL} />
 
@@ -60,11 +64,11 @@ const currentPath = Astro.url.pathname;
   <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content={siteName} />
   <meta property="og:url" content={canonicalURL} />
-  <meta property="og:title" content={`${title} | ${siteName}`} />
+  <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={absoluteImageUrl} />
   <meta property="og:image:secure_url" content={absoluteImageUrl} />
-  <meta property="og:image:alt" content={`${title} — ${siteName}`} />
+  <meta property="og:image:alt" content={`${fullTitle}`} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_US" />
@@ -80,13 +84,19 @@ const currentPath = Astro.url.pathname;
   <meta name="twitter:creator" content={twitterHandle} />
   <meta name="twitter:domain" content="andreschipol.com" />
   <meta name="twitter:url" content={canonicalURL} />
-  <meta name="twitter:title" content={`${title} | ${siteName}`} />
+  <meta name="twitter:title" content={fullTitle} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={absoluteImageUrl} />
-  <meta name="twitter:image:alt" content={`${title} — ${siteName}`} />
+  <meta name="twitter:image:alt" content={`${fullTitle}`} />
+
+  <!-- Icons & Feeds -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/webp" href="/profile.webp" />
+  <link rel="apple-touch-icon" href="/profile.webp" />
   <link rel="sitemap" href="/sitemap-index.xml" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.15/dist/katex.min.css" crossorigin="anonymous" />
+  {hasMath && (
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.15/dist/katex.min.css" crossorigin="anonymous" />
+  )}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
